@@ -1,11 +1,7 @@
 (function () {
   "use strict";
 
-  var PROJECT_ID = "achados3d-metricas-bruno";
-  var API_KEY = "AIzaSyDiEAA8o0X9JghlJgJuao0icYbEeZ0sjf8";
-  var DOCUMENTS_URL = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID +
-    "/databases/(default)/documents/";
-  var CONFIG_URL = DOCUMENTS_URL + "public/pace?key=" + encodeURIComponent(API_KEY);
+  var CONFIG_URL = "/api/pace-config";
   var buttons = document.querySelectorAll("[data-whatsapp-cta]");
   var resolveRouting;
 
@@ -71,8 +67,7 @@
 
   function fetchCounter(group) {
     if (!group.autoRoute || !group.id) return Promise.resolve(null);
-    var url = DOCUMENTS_URL + "paceRoutingCounters/" + encodeURIComponent(group.id) +
-      "?key=" + encodeURIComponent(API_KEY);
+    var url = "/api/pace-counter/" + encodeURIComponent(group.id);
     return fetch(url, { mode: "cors", credentials: "omit", cache: "no-store" })
       .then(function (response) {
         if (response.status === 404) return null;

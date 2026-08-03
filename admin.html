@@ -288,6 +288,7 @@
       }
       currentUser = user;
       try { window.localStorage.setItem("pace_analytics_excluded", "1"); } catch (_) { /* no-op */ }
+      document.cookie = "pace_analytics_excluded=1; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
       loginView.hidden = true;
       adminView.hidden = false;
       document.getElementById("account-email").textContent = user.email;

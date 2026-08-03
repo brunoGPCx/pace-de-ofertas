@@ -6,3 +6,27 @@
 
 [build.processing.html]
   pretty_urls = true
+
+[[redirects]]
+  from = "/api/pace-config"
+  to = "https://firestore.googleapis.com/v1/projects/achados3d-metricas-bruno/databases/(default)/documents/public/pace?key=AIzaSyDiEAA8o0X9JghlJgJuao0icYbEeZ0sjf8"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/pace-counter/:group"
+  to = "https://firestore.googleapis.com/v1/projects/achados3d-metricas-bruno/databases/(default)/documents/paceRoutingCounters/:group?key=AIzaSyDiEAA8o0X9JghlJgJuao0icYbEeZ0sjf8"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/pace-events/:event"
+  to = "https://firestore.googleapis.com/v1/projects/achados3d-metricas-bruno/databases/(default)/documents/paceEvents?documentId=:event&key=AIzaSyDiEAA8o0X9JghlJgJuao0icYbEeZ0sjf8"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/pace-commit"
+  to = "https://firestore.googleapis.com/v1/projects/achados3d-metricas-bruno/databases/(default)/documents:commit?key=AIzaSyDiEAA8o0X9JghlJgJuao0icYbEeZ0sjf8"
+  status = 200
+  force = true

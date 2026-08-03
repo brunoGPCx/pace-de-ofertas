@@ -2,16 +2,33 @@
   "use strict";
 
   var PROJECT_ID = "achados3d-metricas-bruno";
-  var API_KEY = "AIzaSyDiEAA8o0X9JghlJgJuao0icYbEeZ0sjf8";
   var DATABASE_ROOT = "projects/" + PROJECT_ID + "/databases/(default)/documents/";
-  var EVENTS_URL = "https://firestore.googleapis.com/v1/" + DATABASE_ROOT + "paceEvents";
-  var COMMIT_URL = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID +
-    "/databases/(default)/documents:commit";
+  var EVENTS_URL = "/api/pace-events/";
+  var COMMIT_URL = "/api/pace-commit";
   var SESSION_KEY = "pace_analytics_session";
   var LAST_ACTIVITY_KEY = "pace_analytics_last_activity";
   var CLICKED_KEY = "pace_analytics_clicked";
   var EXCLUDED_KEY = "pace_analytics_excluded";
   var SESSION_WINDOW_MS = 30 * 60 * 1000;
+
+  function cookieGet(key) {
+    var prefix = encodeURIComponent(key) + "=";
+    var values = String(document.cookie || "").split(";");
+    for (var index = 0; index < values.length; index += 1) {
+      var value = values[index].trim();
+      if (value.indexOf(prefix) === 0) {
+        try { return decodeURIComponent(value.slice(prefix.length)); } catch (_) { return null; }
+      }
+    }
+    return null;
+  }
+
+  function cookieSet(key, value) {
+    var maxAge = key === EXCLUDED_KEY ? 365 * 24 * 60 * 60 : Math.round(SESSION_WINDOW_MS / 1000);
+    var secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = encodeURIComponent(key) + "=" + encodeURIComponent(value) +
+      "; Path=/; Max-Age=" + maxAge + "; SameSite=Lax" + secure;
+  }
 
   function randomId() {
     if (window.crypto && window.crypto.getRandomValues) {
@@ -25,11 +42,16 @@
   }
 
   function storageGet(key) {
-    try { return window.localStorage.getItem(key); } catch (_) { return null; }
+    try {
+      var value = window.localStorage.getItem(key);
+      if (value !== null) return value;
+    } catch (_) { /* use the first-party cookie fallback */ }
+    return cookieGet(key);
   }
 
   function storageSet(key, value) {
     try { window.localStorage.setItem(key, value); } catch (_) { /* no-op */ }
+    cookieSet(key, value);
   }
 
   function clean(value, limit) {
@@ -57,7 +79,13 @@
     try { return new URL(document.referrer).hostname; } catch (_) { return ""; }
   }
 
-  if (storageGet(EXCLUDED_KEY) === "1") return;
+  function isAutomatedVisit() {
+    var userAgent = String(window.navigator && window.navigator.userAgent || "");
+    return window.navigator && window.navigator.webdriver === true ||
+      /(?:bot|crawler|spider|headlesschrome|lighthouse|pagespeed|netlify)/i.test(userAgent);
+  }
+
+  if (storageGet(EXCLUDED_KEY) === "1" || isAutomatedVisit()) return;
 
   var now = Date.now();
   var sessionId = storageGet(SESSION_KEY);
@@ -66,8 +94,10 @@
     !Number.isFinite(lastActivity) || now - lastActivity > SESSION_WINDOW_MS || now < lastActivity;
   if (isNewSession) {
     sessionId = randomId();
-    storageSet(SESSION_KEY, sessionId);
   }
+  // Refresh both copies so a normal reload remains in the same 30-minute session,
+  // even when the browser has disabled localStorage.
+  storageSet(SESSION_KEY, sessionId);
   storageSet(LAST_ACTIVITY_KEY, String(now));
 
   var search = new URLSearchParams(window.location.search);
@@ -95,7 +125,7 @@
     var documentId = sessionId + "_" + eventSuffix;
     var body = { fields: eventFields(eventType, ctaId, groupId) };
 
-    return fetch(EVENTS_URL + "?documentId=" + encodeURIComponent(documentId) + "&key=" + encodeURIComponent(API_KEY), {
+    return fetch(EVENTS_URL + encodeURIComponent(documentId), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -130,7 +160,7 @@
       ]
     };
 
-    return fetch(COMMIT_URL + "?key=" + encodeURIComponent(API_KEY), {
+    return fetch(COMMIT_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
