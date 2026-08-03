@@ -86,7 +86,8 @@
       /(?:bot|crawler|spider|headlesschrome|lighthouse|pagespeed|netlify)/i.test(userAgent);
   }
 
-  if (storageGet(EXCLUDED_KEY) === "1" || isAutomatedVisit()) return;
+  if (isAutomatedVisit()) return;
+  var excludeVisit = storageGet(EXCLUDED_KEY) === "1";
 
   var now = Date.now();
   var sessionId = storageGet(SESSION_KEY);
@@ -181,7 +182,7 @@
     });
   }
 
-  if (isNewSession) {
+  if (isNewSession && !excludeVisit) {
     sendEvent("session_start", "", "").catch(function () { /* no-op */ });
     sendEvent("page_view", "", "").catch(function () { /* no-op */ });
   }
