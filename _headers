@@ -1,0 +1,9 @@
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://www.facebook.com https://lh3.googleusercontent.com; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://accounts.google.com https://apis.google.com https://achados3d-metricas-bruno.firebaseapp.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com
+
+/privacidade.html
+  X-Robots-Tag: index, follow

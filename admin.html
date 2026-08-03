@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#05070c">
+  <title>Painel administrativo — Pace de Ofertas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:dark; --bg:#020912; --panel:#071625; --panel2:#0b2134; --ink:#f4fbff; --muted:#9ab0c3; --dim:#647f95; --line:rgba(130,234,255,.12); --orange:#baff3c; --green:#25d366; --red:#ff6b6b; --yellow:#fbbf24; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% -18%,rgba(25,211,255,.15),transparent 38%),var(--bg); color:var(--ink); font-family:"Barlow",system-ui,sans-serif; }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+    .login-shell { min-height:100vh; display:grid; place-items:center; padding:24px; }
+    .login-card { width:min(450px,100%); padding:34px; border:1px solid var(--line); border-radius:26px; background:linear-gradient(145deg,rgba(17,24,39,.98),rgba(7,10,17,.98)); box-shadow:0 30px 80px rgba(0,0,0,.35); text-align:center; }
+    .cube { width:58px; height:58px; display:grid; place-items:center; margin:0 auto 22px; border:1px solid rgba(25,211,255,.3); border-radius:18px; background:rgba(25,211,255,.09); color:var(--orange); font:900 24px "Barlow Condensed",sans-serif; }
+    .cube svg { width:70%; height:70%; }
+    .eyebrow { margin:0 0 7px; color:var(--orange); text-transform:uppercase; letter-spacing:.2em; font-size:12px; font-weight:800; }
+    h1,h2,h3 { margin:0; font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; line-height:1; }
+    .login-card h1 { font-size:clamp(38px,8vw,58px); }
+    .login-card>p:not(.eyebrow):not(.login-message) { margin:16px auto 24px; color:var(--muted); max-width:340px; }
+    .google-button { width:100%; display:flex; align-items:center; justify-content:center; gap:12px; border:0; border-radius:14px; padding:14px 18px; background:#fff; color:#151515; font-weight:700; }
+    .google-mark { width:24px; height:24px; display:grid; place-items:center; border-radius:50%; color:#4285f4; font-weight:900; }
+    .login-message { min-height:22px; margin:14px 0 0; color:var(--red); font-size:14px; }
+    .app { width:min(1180px,calc(100% - 32px)); margin:0 auto; padding:24px 0 64px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:14px 0 24px; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand .cube { width:42px; height:42px; margin:0; border-radius:13px; font-size:18px; }
+    .brand strong { display:block; font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; font-size:22px; line-height:1; }
+    .brand small { color:var(--muted); }
+    .account { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:14px; }
+    .ghost,.primary,.danger-soft { border:1px solid var(--line); border-radius:12px; padding:10px 14px; color:var(--ink); background:var(--panel2); font-weight:700; }
+    .site-link { text-decoration:none; }
+    .primary { border:0; background:linear-gradient(135deg,#baff3c,#82eaff); color:#03101d; }
+    .danger-soft { color:#ff9b9b; }
+    .nav { display:flex; gap:8px; padding:24px 0; }
+    .nav button { border:1px solid transparent; border-radius:999px; padding:11px 18px; background:transparent; color:var(--muted); font-weight:700; }
+    .nav button.active { border-color:rgba(186,255,60,.26); color:var(--ink); background:rgba(186,255,60,.08); }
+    .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin:8px 0 22px; }
+    .section-head h1 { font-size:clamp(42px,7vw,70px); }
+    .section-head p { margin:8px 0 0; color:var(--muted); }
+    .status-line { min-height:22px; margin:0 0 16px; color:var(--muted); }
+    .status-line.error { color:var(--red); }
+    .metrics-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .metric,.surface { border:1px solid var(--line); border-radius:20px; background:linear-gradient(145deg,rgba(17,24,39,.96),rgba(8,12,20,.96)); }
+    .metric { min-height:142px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .metric span { color:var(--muted); font-size:14px; font-weight:600; }
+    .metric strong { font:800 52px/1 "Barlow Condensed",sans-serif; }
+    .metric strong.green { color:var(--green); }
+    .metric small { color:var(--dim); }
+    .subheading { font-size:28px; margin:34px 0 16px; }
+    .surface { padding:22px; }
+    .metric-row { display:grid; grid-template-columns:1fr auto; align-items:center; gap:14px; padding:15px 0; border-bottom:1px solid var(--line); }
+    .metric-row:last-child { border:0; }
+    .metric-row span { color:var(--muted); }
+    .metric-row strong { font:800 28px/1 "Barlow Condensed",sans-serif; }
+    .period-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:34px 0 16px; }
+    .period-head .subheading { margin:0; }
+    .period-toggle { display:flex; gap:6px; padding:4px; border:1px solid var(--line); border-radius:12px; background:#080d16; }
+    .period-toggle button { border:0; border-radius:8px; padding:7px 12px; background:transparent; color:var(--muted); font-weight:700; }
+    .period-toggle button.active { background:rgba(186,255,60,.14); color:var(--ink); }
+    .chart-surface { margin-top:14px; }
+    .chart-head { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; margin-bottom:18px; }
+    .chart-head h3,.insight-card h3 { font-size:23px; }
+    .chart-head p,.insight-card>p { margin:6px 0 0; color:var(--dim); font-size:13px; }
+    .chart-legend { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:12px; color:var(--muted); font-size:12px; }
+    .chart-legend span { display:flex; align-items:center; gap:6px; }
+    .legend-dot { width:8px; height:8px; border-radius:50%; background:var(--orange); }
+    .legend-dot.clicks { background:var(--green); }
+    .traffic-chart { height:230px; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(28px,1fr); align-items:end; gap:7px; overflow-x:auto; padding:8px 2px 0; }
+    .chart-day { height:100%; min-width:28px; display:grid; grid-template-rows:1fr 20px; gap:7px; }
+    .chart-bars { min-height:0; display:flex; align-items:flex-end; justify-content:center; gap:3px; border-bottom:1px solid var(--line); }
+    .chart-bar { width:min(11px,42%); min-height:0; border-radius:5px 5px 1px 1px; background:linear-gradient(180deg,#82eaff,#19d3ff); transition:height .2s ease; }
+    .chart-bar.clicks { background:linear-gradient(180deg,#5ee98f,#25d366); }
+    .chart-label { color:var(--dim); font-size:10px; text-align:center; white-space:nowrap; }
+    .insights-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
+    .insight-card { min-width:0; }
+    .data-table { width:100%; border-collapse:collapse; margin-top:16px; font-size:13px; }
+    .data-table th { padding:0 8px 9px; color:var(--dim); font-size:10px; text-align:right; text-transform:uppercase; letter-spacing:.08em; }
+    .data-table th:first-child,.data-table td:first-child { padding-left:0; text-align:left; }
+    .data-table td { padding:11px 8px; border-top:1px solid var(--line); color:var(--muted); text-align:right; }
+    .data-table td:first-child { max-width:230px; overflow:hidden; color:var(--ink); text-overflow:ellipsis; white-space:nowrap; }
+    .data-table td:last-child { padding-right:0; font-weight:700; color:var(--green); }
+    .empty-state { margin:18px 0 0; color:var(--dim); font-size:13px; }
+    .groups-toolbar { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:15px; }
+    .groups-toolbar p { margin:0; color:var(--muted); }
+    .group-safety { display:flex; align-items:center; justify-content:space-between; gap:18px; margin:0 0 16px; padding:17px 18px; border:1px solid rgba(37,211,102,.25); border-radius:18px; background:rgba(37,211,102,.065); }
+    .live-summary { display:flex; align-items:center; gap:13px; min-width:0; }
+    .live-dot { width:11px; height:11px; flex:none; border-radius:50%; background:var(--green); box-shadow:0 0 0 7px rgba(37,211,102,.1); }
+    .live-dot.offline { background:var(--red); box-shadow:0 0 0 7px rgba(255,107,107,.1); }
+    .live-summary small,.live-summary span { display:block; color:var(--muted); }
+    .live-summary small { margin-bottom:3px; color:var(--green); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.12em; }
+    .live-summary strong { display:block; overflow:hidden; font-size:17px; text-overflow:ellipsis; white-space:nowrap; }
+    .history-control { display:flex; align-items:center; gap:12px; flex:none; }
+    .history-control small { max-width:180px; color:var(--dim); text-align:right; }
+    button:disabled { cursor:not-allowed; opacity:.45; }
+    .groups-list { display:grid; gap:12px; }
+    .group-card { display:grid; grid-template-columns:78px minmax(150px,.8fr) minmax(260px,1.6fr) 150px auto; gap:12px; align-items:end; padding:18px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(145deg,rgba(17,24,39,.96),rgba(8,12,20,.96)); }
+    .group-card.receiving { border-color:rgba(37,211,102,.35); box-shadow:inset 3px 0 0 rgba(37,211,102,.65); }
+    .group-number { align-self:center; }
+    .group-number strong { display:block; font:800 25px/1 "Barlow Condensed",sans-serif; color:var(--orange); }
+    .group-number small { color:var(--dim); }
+    .receiving-badge { display:inline-block; margin-top:7px; padding:4px 7px; border-radius:999px; background:rgba(37,211,102,.1); color:#8bf0ae !important; font-size:9px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+    .receiving-badge.estimated { background:rgba(251,191,36,.1); color:#ffd86b !important; }
+    label { display:block; color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+    input,select { width:100%; margin-top:7px; padding:11px 12px; border:1px solid var(--line); border-radius:11px; outline:0; background:#080d16; color:var(--ink); }
+    input:focus,select:focus { border-color:rgba(186,255,60,.65); box-shadow:0 0 0 3px rgba(186,255,60,.1); }
+    .group-actions { display:flex; gap:6px; align-items:center; }
+    .icon-button { width:39px; height:39px; display:grid; place-items:center; padding:0; border:1px solid var(--line); border-radius:10px; background:#101722; color:var(--muted); }
+    .icon-button:hover { color:var(--ink); border-color:rgba(186,255,60,.4); }
+    .icon-button.remove:hover { color:var(--red); border-color:rgba(255,107,107,.4); }
+    .quick-full { height:39px; padding:0 10px; border:1px solid rgba(251,191,36,.25); border-radius:10px; background:rgba(251,191,36,.08); color:#ffd86b; font-size:11px; font-weight:800; text-transform:uppercase; }
+    .quick-full:hover { border-color:rgba(251,191,36,.55); }
+    .group-clicks { grid-column:2/-1; color:var(--dim); font-size:13px; }
+    .auto-routing { grid-column:2/-1; display:grid; grid-template-columns:150px 150px minmax(220px,1fr); gap:12px; align-items:end; padding-top:12px; border-top:1px solid var(--line); }
+    .auto-routing .auto-toggle { display:flex; align-items:center; gap:9px; min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:11px; background:#080d16; color:var(--muted); font-size:12px; text-transform:none; letter-spacing:0; }
+    .auto-routing .auto-toggle input { width:17px; height:17px; margin:0; padding:0; accent-color:var(--green); }
+    .auto-estimate { grid-column:1/-1; align-self:center; color:var(--muted); font-size:13px; }
+    .auto-estimate strong { color:var(--ink); }
+    .auto-estimate.full strong { color:#ffd86b; }
+    .savebar { position:sticky; bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:18px; margin-top:18px; padding:14px 16px; border:1px solid var(--line); border-radius:16px; background:rgba(12,17,27,.94); backdrop-filter:blur(14px); box-shadow:0 16px 40px rgba(0,0,0,.3); }
+    .savebar span { color:var(--muted); font-size:14px; }
+    .toast { position:fixed; right:22px; bottom:22px; z-index:20; padding:13px 17px; border-radius:12px; background:#153d2b; border:1px solid rgba(37,211,102,.3); color:#baf5ce; box-shadow:0 16px 40px rgba(0,0,0,.3); }
+    @media(max-width:850px){.group-card{grid-template-columns:68px 1fr 150px}.link-field{grid-column:2/-1}.group-actions{grid-column:2/-1}.auto-routing{grid-template-columns:1fr 1fr}.auto-estimate{grid-column:1/-1}.metrics-grid{grid-template-columns:1fr}.metric{min-height:118px}.insights-grid{grid-template-columns:1fr}}
+    @media(max-width:580px){.app{width:min(100% - 22px,1180px)}.topbar{align-items:flex-start}.account span{display:none}.section-head{align-items:flex-start;flex-direction:column}.groups-toolbar{align-items:flex-start;flex-direction:column}.group-safety{align-items:stretch;flex-direction:column}.history-control{align-items:stretch;flex-direction:column}.history-control small{text-align:left}.group-card{grid-template-columns:1fr}.group-number,.name-field,.link-field,.status-field,.group-actions,.group-clicks,.auto-routing{grid-column:1}.auto-routing{grid-template-columns:1fr}.auto-estimate{grid-column:1}.group-actions{justify-content:flex-end;flex-wrap:wrap}.savebar{align-items:stretch;flex-direction:column}.savebar .primary{width:100%}.period-head,.chart-head{align-items:flex-start;flex-direction:column}.chart-legend{justify-content:flex-start}.traffic-chart{grid-auto-columns:34px}}
+  </style>
+</head>
+<body>
+  <section class="login-shell" id="login-view">
+    <div class="login-card">
+      <div class="cube" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4.5 20.8c3.8-.5 6.8-2.7 8.4-7.4l1.9-5 3.3 2.1-1.4 4 4.7 3.4 4.3-.4 2.9 2.6c1.2 1.1.7 2.8-.8 3.3-6.9 2.2-14.5 2.1-22.1.7-1.8-.3-2.7-1.8-1.2-3.3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m14.8 13.6 3.6 2.7m-6.1.3 3.5 2.5M6.2 24.3c7.2 1.2 14.4 1.1 21.6-.9" stroke="#82eaff" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+      <p class="eyebrow">Área protegida</p>
+      <h1>Painel administrativo</h1>
+      <p>Entre com a conta Google autorizada para acessar métricas e gerenciar os grupos.</p>
+      <button class="google-button" id="google-login" type="button"><span class="google-mark">G</span>Entrar com Google</button>
+      <p class="login-message" id="login-message"></p>
+    </div>
+  </section>
+
+  <div class="app" id="admin-view" hidden>
+    <header class="topbar">
+      <div class="brand"><div class="cube" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4.5 20.8c3.8-.5 6.8-2.7 8.4-7.4l1.9-5 3.3 2.1-1.4 4 4.7 3.4 4.3-.4 2.9 2.6c1.2 1.1.7 2.8-.8 3.3-6.9 2.2-14.5 2.1-22.1.7-1.8-.3-2.7-1.8-1.2-3.3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m14.8 13.6 3.6 2.7m-6.1.3 3.5 2.5M6.2 24.3c7.2 1.2 14.4 1.1 21.6-.9" stroke="#82eaff" stroke-width="1.8" stroke-linecap="round"/></svg></div><div><strong>Pace de Ofertas</strong><small>Painel administrativo</small></div></div>
+      <div class="account"><span id="account-email"></span><button class="ghost" id="logout" type="button">Sair</button></div>
+    </header>
+    <nav class="nav" aria-label="Áreas do painel">
+      <button class="active" data-tab="metricas" type="button">Métricas</button>
+      <button data-tab="grupos" type="button">Grupos do WhatsApp</button>
+    </nav>
+
+    <main>
+      <section class="panel-view" id="panel-metricas">
+        <div class="section-head"><div><p class="eyebrow">Desempenho</p><h1>Métricas</h1><p>Visitas e pessoas que clicaram para entrar no grupo.</p></div><button class="ghost" id="refresh-metrics" type="button">Atualizar</button></div>
+        <p class="status-line" id="metrics-status">Carregando os números...</p>
+        <h2 class="subheading">Hoje</h2>
+        <div class="metrics-grid">
+          <article class="metric"><span>Pessoas no site</span><strong id="sessions-today">—</strong><small>Sessões iniciadas</small></article>
+          <article class="metric"><span>Visualizações</span><strong id="views-today">—</strong><small>Páginas carregadas</small></article>
+          <article class="metric"><span>Pessoas que clicaram</span><strong class="green" id="clicks-today">—</strong><small id="conversion-today">Conversão: —</small></article>
+        </div>
+        <div class="period-head">
+          <h2 class="subheading">Desempenho recente</h2>
+          <div class="period-toggle" role="group" aria-label="Período das métricas">
+            <button class="active" data-period="7" type="button">7 dias</button>
+            <button data-period="30" type="button">30 dias</button>
+          </div>
+        </div>
+        <div class="metrics-grid">
+          <article class="metric"><span>Pessoas no período</span><strong id="sessions-period">—</strong><small id="period-label-sessions">Últimos 7 dias</small></article>
+          <article class="metric"><span>Pessoas que clicaram</span><strong class="green" id="clicks-period">—</strong><small id="period-label-clicks">Últimos 7 dias</small></article>
+          <article class="metric"><span>Taxa de conversão</span><strong id="conversion-period">—</strong><small>Cliques ÷ pessoas</small></article>
+        </div>
+        <div class="surface chart-surface">
+          <div class="chart-head">
+            <div><h3>Visitas e cliques por dia</h3><p>Mostra quantas pessoas chegaram e quantas clicaram para entrar.</p></div>
+            <div class="chart-legend"><span><i class="legend-dot"></i>Pessoas</span><span><i class="legend-dot clicks"></i>Cliques</span></div>
+          </div>
+          <div class="traffic-chart" id="traffic-chart" role="img" aria-label="Gráfico de visitas e cliques"></div>
+        </div>
+        <div class="insights-grid">
+          <article class="surface insight-card"><h3>Campanhas</h3><p>Conversão por nome de campanha UTM.</p><div id="campaign-breakdown"></div></article>
+          <article class="surface insight-card"><h3>Origens</h3><p>De onde vieram as pessoas.</p><div id="source-breakdown"></div></article>
+          <article class="surface insight-card"><h3>Botões</h3><p>Qual posição gerou o clique no período.</p><div id="button-breakdown"></div></article>
+          <article class="surface insight-card"><h3>Grupos</h3><p>Para qual grupo os cliques foram enviados.</p><div id="group-breakdown"></div></article>
+        </div>
+        <h2 class="subheading">Desde o início da coleta</h2>
+        <div class="metrics-grid">
+          <article class="metric"><span>Pessoas no site</span><strong id="sessions-total">—</strong><small>Sessões iniciadas</small></article>
+          <article class="metric"><span>Visualizações</span><strong id="views-total">—</strong><small>Páginas carregadas</small></article>
+          <article class="metric"><span>Pessoas que clicaram</span><strong class="green" id="clicks-total">—</strong><small id="conversion-total">Conversão: —</small></article>
+        </div>
+        <h2 class="subheading">Botões que geraram o clique</h2>
+        <div class="surface">
+          <div class="metric-row"><span>Botão do topo</span><strong id="cta-top-count">—</strong></div>
+          <div class="metric-row"><span>Botão principal</span><strong id="cta-main-count">—</strong></div>
+          <div class="metric-row"><span>Botão do exemplo</span><strong id="cta-example-count">—</strong></div>
+          <div class="metric-row"><span>Botão final</span><strong id="cta-final-count">—</strong></div>
+        </div>
+      </section>
+
+      <section class="panel-view" id="panel-grupos" hidden>
+        <div class="section-head"><div><p class="eyebrow">Destinos dos botões</p><h1>Grupos do WhatsApp</h1><p>O primeiro grupo ativo da lista recebe os novos cliques.</p></div><a class="ghost site-link" href="/" target="_blank" rel="noopener">Ver site</a></div>
+        <div class="groups-toolbar"><p>Marque grupos lotados ou pausados; o próximo ativo assume automaticamente.</p><button class="ghost" id="add-group" type="button">+ Adicionar grupo</button></div>
+        <p class="status-line" id="groups-status"></p>
+        <div class="group-safety">
+          <div class="live-summary"><i class="live-dot" id="live-group-dot"></i><div><small id="live-group-label">Recebendo agora</small><strong id="live-group-name">Carregando...</strong><span id="live-group-detail">Conferindo o destino publicado.</span></div></div>
+          <div class="history-control"><small id="history-summary">Nenhuma alteração anterior.</small><button class="ghost" id="undo-groups" type="button" disabled>↶ Desfazer última alteração</button></div>
+        </div>
+        <div class="groups-list" id="groups-list"></div>
+        <div class="savebar"><span id="save-hint">Nenhuma alteração pendente.</span><button class="primary" id="save-groups" type="button">Salvar configuração</button></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { collection, doc, getDoc, getDocs, getFirestore, getCountFromServer, query, serverTimestamp, Timestamp, where, writeBatch } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    const ADMIN_EMAIL = "brunogarciawork@gmail.com";
+    const CURRENT_LINK = "";
+    const firebaseConfig = {
+      projectId: "achados3d-metricas-bruno",
+      appId: "1:681923735724:web:047115c1f02fd28aa56f09",
+      apiKey: "AIzaSyDiEAA8o0X9JghlJgJuao0icYbEeZ0sjf8",
+      authDomain: "achados3d-metricas-bruno.firebaseapp.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account", login_hint: ADMIN_EMAIL });
+    let groups = [];
+    let currentUser = null;
+    let dirty = false;
+    let blockedMessage = "";
+    let recentEvents = [];
+    let selectedPeriod = 7;
+    let groupHistory = [];
+    let lastSavedGroups = [];
+    let routeCounters = {};
+
+    const loginView = document.getElementById("login-view");
+    const adminView = document.getElementById("admin-view");
+    const loginMessage = document.getElementById("login-message");
+    const groupsList = document.getElementById("groups-list");
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.hidden = false;
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => { toast.hidden = true; }, 3000);
+    }
+
+    function isAdmin(user) {
+      return user && user.emailVerified && String(user.email).toLowerCase() === ADMIN_EMAIL;
+    }
+
+    document.getElementById("google-login").addEventListener("click", async () => {
+      loginMessage.textContent = "Abrindo o login seguro...";
+      try { await signInWithPopup(auth, provider); }
+      catch (error) {
+        loginMessage.textContent = error.code === "auth/popup-closed-by-user" ? "O login foi fechado antes de concluir." : "Não foi possível entrar. Tente novamente.";
+      }
+    });
+    document.getElementById("logout").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        adminView.hidden = true;
+        loginView.hidden = false;
+        loginMessage.textContent = blockedMessage;
+        blockedMessage = "";
+        return;
+      }
+      if (!isAdmin(user)) {
+        blockedMessage = "A conta " + (user.email || "selecionada") + " não tem permissão para acessar este painel.";
+        await signOut(auth);
+        return;
+      }
+      currentUser = user;
+      try { window.localStorage.setItem("pace_analytics_excluded", "1"); } catch (_) { /* no-op */ }
+      loginView.hidden = true;
+      adminView.hidden = false;
+      document.getElementById("account-email").textContent = user.email;
+      await Promise.all([loadMetrics(), loadGroups()]);
+      openTab(location.hash === "#grupos" ? "grupos" : "metricas");
+    });
+
+    function openTab(name) {
+      document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active", button.dataset.tab === name));
+      document.querySelectorAll(".panel-view").forEach(panel => { panel.hidden = panel.id !== "panel-" + name; });
+      history.replaceState(null, "", "#" + name);
+    }
+    document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => openTab(button.dataset.tab)));
+
+    function dayInSaoPaulo(value = new Date()) {
+      const parts = new Intl.DateTimeFormat("en-CA", { timeZone:"America/Sao_Paulo", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(value);
+      const date = {};
+      parts.forEach(part => { date[part.type] = part.value; });
+      return date.year + "-" + date.month + "-" + date.day;
+    }
+    function saoPauloDay() { return dayInSaoPaulo(new Date()); }
+    function periodDays(amount) {
+      const values = [];
+      for (let index = amount - 1; index >= 0; index -= 1) values.push(dayInSaoPaulo(new Date(Date.now() - index * 86400000)));
+      return values;
+    }
+    async function countWhere(field, value) {
+      const snapshot = await getCountFromServer(query(collection(db, "paceEvents"), where(field, "==", value)));
+      return snapshot.data().count;
+    }
+    function setNumber(id, value) { document.getElementById(id).textContent = Number(value).toLocaleString("pt-BR"); }
+    function conversion(clicks, sessions) { return sessions ? ((clicks / sessions) * 100).toFixed(1).replace(".", ",") + "%" : "0%"; }
+    function eventDay(event) { return String(event.dayType || "").slice(0, 10); }
+    function uniqueEvents(events, type) {
+      const values = new Map();
+      events.forEach(event => {
+        if (event.eventType === type && event.sessionId && !values.has(event.sessionId)) values.set(event.sessionId, event);
+      });
+      return [...values.values()];
+    }
+    function cleanMetricLabel(value, fallback) {
+      const label = String(value || "").trim();
+      return label ? label.slice(0, 80) : fallback;
+    }
+    function renderTrafficChart(days, events) {
+      const chart = document.getElementById("traffic-chart");
+      chart.textContent = "";
+      const points = days.map(day => {
+        const daily = events.filter(event => eventDay(event) === day);
+        return { day, sessions:uniqueEvents(daily, "session_start").length, clicks:uniqueEvents(daily, "cta_click").length };
+      });
+      const maximum = Math.max(1, ...points.flatMap(point => [point.sessions, point.clicks]));
+      points.forEach((point, index) => {
+        const column = document.createElement("div");
+        column.className = "chart-day";
+        const bars = document.createElement("div");
+        bars.className = "chart-bars";
+        const visits = document.createElement("i");
+        visits.className = "chart-bar";
+        visits.style.height = point.sessions ? Math.max(4, point.sessions / maximum * 100) + "%" : "0";
+        visits.title = point.sessions + " pessoa(s) em " + point.day;
+        const clicks = document.createElement("i");
+        clicks.className = "chart-bar clicks";
+        clicks.style.height = point.clicks ? Math.max(4, point.clicks / maximum * 100) + "%" : "0";
+        clicks.title = point.clicks + " clique(s) em " + point.day;
+        bars.append(visits, clicks);
+        const label = document.createElement("span");
+        label.className = "chart-label";
+        label.textContent = days.length <= 7 || index % 5 === 0 || index === days.length - 1 ? point.day.slice(8) + "/" + point.day.slice(5, 7) : "";
+        column.append(bars, label);
+        chart.appendChild(column);
+      });
+    }
+    function renderBreakdown(containerId, rows, detailed = true) {
+      const container = document.getElementById(containerId);
+      container.textContent = "";
+      if (!rows.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = "Ainda não há dados neste período.";
+        container.appendChild(empty);
+        return;
+      }
+      const table = document.createElement("table");
+      table.className = "data-table";
+      const head = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      const headings = detailed ? ["Nome", "Pessoas", "Cliques", "Conv."] : ["Nome", "Cliques"];
+      headings.forEach(value => { const cell = document.createElement("th"); cell.textContent = value; headRow.appendChild(cell); });
+      head.appendChild(headRow);
+      const body = document.createElement("tbody");
+      rows.slice(0, 8).forEach(row => {
+        const line = document.createElement("tr");
+        const values = detailed ? [row.label, row.sessions, row.clicks, conversion(row.clicks, row.sessions)] : [row.label, row.clicks];
+        values.forEach(value => { const cell = document.createElement("td"); cell.textContent = typeof value === "number" ? value.toLocaleString("pt-BR") : value; line.appendChild(cell); });
+        body.appendChild(line);
+      });
+      table.append(head, body);
+      container.appendChild(table);
+    }
+    function dimensionRows(sessions, clickedSessions, getLabel) {
+      const values = new Map();
+      sessions.forEach(event => {
+        const label = getLabel(event);
+        if (!values.has(label)) values.set(label, { label, sessions:0, clicks:0 });
+        const row = values.get(label);
+        row.sessions += 1;
+        if (clickedSessions.has(event.sessionId)) row.clicks += 1;
+      });
+      return [...values.values()].sort((a,b) => b.sessions - a.sessions || b.clicks - a.clicks);
+    }
+    function clickRows(clicks, getLabel) {
+      const values = new Map();
+      clicks.forEach(event => {
+        const label = getLabel(event);
+        if (!values.has(label)) values.set(label, { label, clicks:0 });
+        values.get(label).clicks += 1;
+      });
+      return [...values.values()].sort((a,b) => b.clicks - a.clicks);
+    }
+    function renderRecentMetrics() {
+      const days = periodDays(selectedPeriod);
+      const allowedDays = new Set(days);
+      const events = recentEvents.filter(event => allowedDays.has(eventDay(event)));
+      const sessions = uniqueEvents(events, "session_start");
+      const clicks = uniqueEvents(events, "cta_click");
+      const clickedSessions = new Set(clicks.map(event => event.sessionId));
+      setNumber("sessions-period", sessions.length);
+      setNumber("clicks-period", clicks.length);
+      document.getElementById("conversion-period").textContent = conversion(clicks.length, sessions.length);
+      document.getElementById("period-label-sessions").textContent = "Últimos " + selectedPeriod + " dias";
+      document.getElementById("period-label-clicks").textContent = "Últimos " + selectedPeriod + " dias";
+      renderTrafficChart(days, events);
+      renderBreakdown("campaign-breakdown", dimensionRows(sessions, clickedSessions, event => cleanMetricLabel(event.campaign, "Sem campanha UTM")));
+      renderBreakdown("source-breakdown", dimensionRows(sessions, clickedSessions, event => {
+        const source = cleanMetricLabel(event.source, "");
+        const medium = cleanMetricLabel(event.medium, "");
+        if (source || medium) return [source || "Sem origem", medium].filter(Boolean).join(" / ");
+        return cleanMetricLabel(event.referrerHost, "Acesso direto");
+      }));
+      const buttonNames = { "cta-top":"Botão do topo", "cta-main":"Botão principal", "cta-example":"Botão do exemplo", "cta-final":"Botão final" };
+      renderBreakdown("button-breakdown", clickRows(clicks, event => buttonNames[event.ctaId] || cleanMetricLabel(event.ctaId, "Outro botão")), false);
+      renderBreakdown("group-breakdown", clickRows(clicks, event => {
+        const group = groups.find(item => item.id === event.groupId);
+        return group ? group.name : cleanMetricLabel(event.groupId, "Grupo não identificado");
+      }), false);
+    }
+    async function loadMetrics() {
+      const status = document.getElementById("metrics-status");
+      const button = document.getElementById("refresh-metrics");
+      const day = saoPauloDay();
+      status.className = "status-line";
+      status.textContent = "Atualizando...";
+      button.disabled = true;
+      try {
+        const start = Timestamp.fromDate(new Date(Date.now() - 31 * 86400000));
+        const [numbers, recentSnapshot] = await Promise.all([
+          Promise.all([
+            countWhere("dayType", day + ":session_start"), countWhere("dayType", day + ":page_view"), countWhere("dayType", day + ":cta_click"),
+            countWhere("eventType", "session_start"), countWhere("eventType", "page_view"), countWhere("eventType", "cta_click"),
+            countWhere("ctaId", "cta-top"), countWhere("ctaId", "cta-main"), countWhere("ctaId", "cta-example"), countWhere("ctaId", "cta-final")
+          ]),
+          getDocs(query(collection(db, "paceEvents"), where("createdAt", ">=", start)))
+        ]);
+        recentEvents = recentSnapshot.docs.map(item => item.data());
+        setNumber("sessions-today", numbers[0]); setNumber("views-today", numbers[1]); setNumber("clicks-today", numbers[2]);
+        document.getElementById("conversion-today").textContent = "Conversão: " + conversion(numbers[2], numbers[0]);
+        setNumber("sessions-total", numbers[3]); setNumber("views-total", numbers[4]); setNumber("clicks-total", numbers[5]);
+        document.getElementById("conversion-total").textContent = "Conversão: " + conversion(numbers[5], numbers[3]);
+        setNumber("cta-top-count", numbers[6]); setNumber("cta-main-count", numbers[7]); setNumber("cta-example-count", numbers[8]); setNumber("cta-final-count", numbers[9]);
+        renderRecentMetrics();
+        status.textContent = "Atualizado agora, no horário de Brasília.";
+      } catch (_) {
+        status.className = "status-line error";
+        status.textContent = "Não foi possível carregar as métricas agora.";
+      } finally { button.disabled = false; }
+    }
+    document.getElementById("refresh-metrics").addEventListener("click", loadMetrics);
+    document.querySelectorAll("[data-period]").forEach(button => button.addEventListener("click", () => {
+      selectedPeriod = Number(button.dataset.period) === 30 ? 30 : 7;
+      document.querySelectorAll("[data-period]").forEach(item => item.classList.toggle("active", item === button));
+      renderRecentMetrics();
+    }));
+
+    function defaultGroups() { return [{ id:"pace-grupo-1", name:"Grupo 1", url:CURRENT_LINK, status:"paused", order:0, autoRoute:true, baselineMembers:0, switchAt:990, routeRevision:newId() }]; }
+    function newId() { return "pace-grupo-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8); }
+    function validLink(value) { try { const url = new URL(value); return url.protocol === "https:" && url.hostname === "chat.whatsapp.com" && url.pathname.length > 2; } catch (_) { return false; } }
+    function cloneGroups(value) { return JSON.parse(JSON.stringify(Array.isArray(value) ? value : [])); }
+    function wholeNumber(value, fallback = 0) { const number = Number(value); return Number.isFinite(number) ? Math.max(0, Math.round(number)) : fallback; }
+    function groupCounter(group) { return group && routeCounters[group.id] ? routeCounters[group.id] : null; }
+    function estimatedMembers(group) { const counter = groupCounter(group); return wholeNumber(group.baselineMembers, counter ? wholeNumber(counter.baselineMembers) : 0) + (counter ? wholeNumber(counter.clicks) : 0); }
+    function isEstimatedFull(group) { return Boolean(group && group.autoRoute !== false && wholeNumber(group.switchAt) > 0 && estimatedMembers(group) >= wholeNumber(group.switchAt)); }
+    function activeGroupFrom(value) { return (Array.isArray(value) ? value : []).find(group => group.status === "active" && validLink(group.url) && !isEstimatedFull(group)); }
+    function sameGroupConfig(first, second) { return JSON.stringify(first || []) === JSON.stringify(second || []); }
+    function formatHistoryDate(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? "alteração anterior" : new Intl.DateTimeFormat("pt-BR", { dateStyle:"short", timeStyle:"short", timeZone:"America/Sao_Paulo" }).format(date);
+    }
+    function renderGroupSafety() {
+      const activeGroup = activeGroupFrom(lastSavedGroups);
+      const dot = document.getElementById("live-group-dot");
+      const label = document.getElementById("live-group-label");
+      const name = document.getElementById("live-group-name");
+      const detail = document.getElementById("live-group-detail");
+      dot.classList.toggle("offline", !activeGroup);
+      label.textContent = activeGroup ? "Recebendo agora" : "Atenção";
+      name.textContent = activeGroup ? activeGroup.name : "Nenhum grupo ativo";
+      detail.textContent = activeGroup ? "Estimativa atual: " + estimatedMembers(activeGroup).toLocaleString("pt-BR") + " de " + wholeNumber(activeGroup.switchAt, 990).toLocaleString("pt-BR") + "." : "Todos os grupos ativos atingiram o limite estimado ou estão indisponíveis.";
+      const undo = document.getElementById("undo-groups");
+      undo.disabled = !groupHistory.length;
+      document.getElementById("history-summary").textContent = groupHistory.length ? "Último estado salvo em " + formatHistoryDate(groupHistory[0].savedAt) + "." : "Nenhuma alteração anterior para restaurar.";
+    }
+    function markDirty() { dirty = true; document.getElementById("save-hint").textContent = "Há alterações que ainda não foram salvas."; }
+    function clearDirty() { dirty = false; document.getElementById("save-hint").textContent = "Configuração salva e ativa no site."; }
+
+    async function loadGroups() {
+      const status = document.getElementById("groups-status");
+      status.textContent = "Carregando grupos...";
+      try {
+        const snapshot = await getDoc(doc(db, "settings", "paceGroups"));
+        const data = snapshot.exists() ? snapshot.data() : {};
+        groups = (Array.isArray(data.groups) ? data.groups : defaultGroups()).map((group,index) => ({
+          ...group,
+          autoRoute:group.autoRoute !== false,
+          baselineMembers:wholeNumber(group.baselineMembers, 0),
+          switchAt:wholeNumber(group.switchAt, 990) || 990,
+          routeRevision:String(group.routeRevision || newId()),
+          order:wholeNumber(group.order, index)
+        }));
+        groups.sort((a,b) => Number(a.order) - Number(b.order));
+        const counterSnapshots = await Promise.all(groups.map(group => getDoc(doc(db, "paceRoutingCounters", group.id))));
+        routeCounters = {};
+        counterSnapshots.forEach((counterSnapshot,index) => {
+          if (counterSnapshot.exists()) routeCounters[groups[index].id] = counterSnapshot.data();
+        });
+        lastSavedGroups = cloneGroups(groups);
+        groupHistory = Array.isArray(data.history) ? data.history.filter(entry => entry && Array.isArray(entry.groups)).slice(0,10) : [];
+        renderGroups();
+        status.textContent = activeGroupFrom(groups) ? "O primeiro grupo ativo abaixo do limite estimado está recebendo os cliques." : "Nenhum grupo disponível: os botões do site serão temporariamente desabilitados.";
+        clearDirty();
+        renderGroupSafety();
+        loadGroupClickCounts();
+        if (recentEvents.length) renderRecentMetrics();
+      } catch (_) {
+        status.className = "status-line error";
+        status.textContent = "Não foi possível carregar os grupos.";
+      }
+    }
+
+    function renderGroups() {
+      groupsList.textContent = "";
+      const receiving = activeGroupFrom(lastSavedGroups);
+      groups.forEach((group, index) => {
+        const card = document.createElement("article");
+        const isReceiving = receiving && receiving.id === group.id;
+        const autoFull = isEstimatedFull(group);
+        const estimate = estimatedMembers(group);
+        const counter = groupCounter(group);
+        card.className = "group-card" + (isReceiving ? " receiving" : "");
+        card.dataset.index = String(index);
+        card.innerHTML = `<div class="group-number"><strong>LINK ${index + 1}</strong><small>Prioridade ${index + 1}</small>${isReceiving ? '<span class="receiving-badge">Recebendo agora</span>' : autoFull ? '<span class="receiving-badge estimated">Lotado por estimativa</span>' : ""}</div>
+          <label class="name-field">Nome<input data-field="name" maxlength="60" placeholder="Ex.: Grupo 1"></label>
+          <label class="link-field">Link do grupo<input data-field="url" type="url" placeholder="https://chat.whatsapp.com/..."></label>
+          <label class="status-field">Situação<select data-field="status"><option value="active">Ativo</option><option value="paused">Pausado</option><option value="full">Lotado</option></select></label>
+          <div class="group-actions"><button class="quick-full" data-action="full" title="Marcar como lotado e publicar" type="button">Lotado</button><button class="icon-button" data-action="up" title="Subir" type="button">↑</button><button class="icon-button" data-action="down" title="Descer" type="button">↓</button><button class="icon-button" data-action="open" title="Abrir link" type="button">↗</button><button class="icon-button remove" data-action="remove" title="Remover" type="button">×</button></div>
+          <div class="auto-routing">
+            <label>Membros conferidos<input data-field="baselineMembers" type="number" min="0" max="2000" step="1"></label>
+            <label>Trocar ao chegar em<input data-field="switchAt" type="number" min="1" max="2000" step="1"></label>
+            <label class="auto-toggle"><input data-field="autoRoute" type="checkbox"> Trocar automaticamente pela estimativa de cliques</label>
+            <div class="auto-estimate${autoFull ? " full" : ""}" data-estimate><strong>${estimate.toLocaleString("pt-BR")}</strong> membros estimados · ${(counter ? wholeNumber(counter.clicks) : 0).toLocaleString("pt-BR")} clique(s) desde a última conferência</div>
+          </div>
+          <div class="group-clicks" data-clicks>Cliques enviados para este grupo: carregando...</div>`;
+        card.querySelector('[data-field="name"]').value = group.name || "";
+        card.querySelector('[data-field="url"]').value = group.url || "";
+        card.querySelector('[data-field="status"]').value = group.status || "paused";
+        card.querySelector('[data-field="baselineMembers"]').value = wholeNumber(group.baselineMembers);
+        card.querySelector('[data-field="switchAt"]').value = wholeNumber(group.switchAt, 990);
+        card.querySelector('[data-field="autoRoute"]').checked = group.autoRoute !== false;
+        card.querySelector('[data-action="full"]').disabled = group.status === "full" || autoFull;
+        groupsList.appendChild(card);
+      });
+    }
+
+    groupsList.addEventListener("input", event => {
+      const card = event.target.closest(".group-card");
+      const field = event.target.dataset.field;
+      if (!card || !field) return;
+      groups[Number(card.dataset.index)][field] = ["baselineMembers","switchAt"].includes(field) ? wholeNumber(event.target.value) : event.target.value;
+      markDirty();
+    });
+    groupsList.addEventListener("change", event => {
+      const card = event.target.closest(".group-card");
+      const field = event.target.dataset.field;
+      if (!card || !field) return;
+      groups[Number(card.dataset.index)][field] = field === "autoRoute" ? event.target.checked : ["baselineMembers","switchAt"].includes(field) ? wholeNumber(event.target.value) : event.target.value;
+      if (field === "status") { renderGroups(); loadGroupClickCounts(); }
+      markDirty();
+    });
+    groupsList.addEventListener("click", async event => {
+      const button = event.target.closest("[data-action]");
+      const card = event.target.closest(".group-card");
+      if (!button || !card) return;
+      const index = Number(card.dataset.index);
+      const action = button.dataset.action;
+      if (action === "full") {
+        const target = groups[index];
+        if (!target || target.status === "full") return;
+        const simulated = cloneGroups(groups);
+        simulated[index].status = "full";
+        const next = activeGroupFrom(simulated);
+        const consequence = next ? "Os próximos cliques irão para " + next.name + "." : "Nenhum outro grupo ativo ficará disponível e os botões do site serão desabilitados.";
+        if (!confirm("Marcar " + (target.name || "este grupo") + " como lotado?\n\n" + consequence)) return;
+        groups[index].status = "full";
+        renderGroups();
+        markDirty();
+        await saveGroups();
+        return;
+      }
+      if (action === "up" && index > 0) [groups[index - 1], groups[index]] = [groups[index], groups[index - 1]];
+      if (action === "down" && index < groups.length - 1) [groups[index + 1], groups[index]] = [groups[index], groups[index + 1]];
+      if (action === "open" && validLink(groups[index].url)) window.open(groups[index].url, "_blank", "noopener");
+      if (action === "remove" && confirm("Remover " + (groups[index].name || "este grupo") + " da configuração?")) groups.splice(index, 1);
+      if (["up","down","remove"].includes(action)) { renderGroups(); markDirty(); loadGroupClickCounts(); }
+    });
+
+    document.getElementById("add-group").addEventListener("click", () => {
+      groups.push({ id:newId(), name:"Grupo " + (groups.length + 1), url:"", status:"paused", order:groups.length, autoRoute:true, baselineMembers:0, switchAt:990, routeRevision:newId() });
+      renderGroups(); markDirty();
+    });
+
+    document.getElementById("undo-groups").addEventListener("click", async () => {
+      if (!groupHistory.length) return;
+      const previous = groupHistory[0];
+      if (!confirm("Restaurar a configuração salva em " + formatHistoryDate(previous.savedAt) + "?\n\nA configuração atual também ficará guardada no histórico.")) return;
+      groups = cloneGroups(previous.groups);
+      groups.sort((a,b) => Number(a.order) - Number(b.order));
+      renderGroups();
+      markDirty();
+      await saveGroups();
+    });
+
+    async function saveGroups() {
+      const status = document.getElementById("groups-status");
+      const button = document.getElementById("save-groups");
+      const invalid = groups.find(group => group.status === "active" && !validLink(group.url));
+      if (invalid) { status.className = "status-line error"; status.textContent = (invalid.name || "Um grupo ativo") + " precisa de um link válido do chat.whatsapp.com."; return; }
+      button.disabled = true;
+      status.className = "status-line";
+      status.textContent = "Salvando...";
+      try {
+        const previousById = new Map(lastSavedGroups.map(group => [group.id, group]));
+        const normalized = groups.map((group,index) => {
+          const id = String(group.id || newId());
+          const previous = previousById.get(id);
+          const baselineMembers = wholeNumber(group.baselineMembers);
+          const switchAt = wholeNumber(group.switchAt, 990) || 990;
+          const routingChanged = !previous || wholeNumber(previous.baselineMembers) !== baselineMembers || wholeNumber(previous.switchAt, 990) !== switchAt;
+          return {
+            id,
+            name:String(group.name || "Grupo " + (index + 1)).slice(0,60),
+            url:String(group.url || "").trim(),
+            status:["active","paused","full"].includes(group.status) ? group.status : "paused",
+            order:index,
+            autoRoute:group.autoRoute !== false,
+            baselineMembers,
+            switchAt,
+            routeRevision:routingChanged ? newId() : String(group.routeRevision || newId())
+          };
+        });
+        const nextHistory = sameGroupConfig(lastSavedGroups, normalized) ? groupHistory : [{ groups:cloneGroups(lastSavedGroups), savedAt:new Date().toISOString(), savedBy:currentUser ? currentUser.email : ADMIN_EMAIL }, ...groupHistory].slice(0,10);
+        const batch = writeBatch(db);
+        const plannedCounters = { ...routeCounters };
+        normalized.forEach(group => {
+          const current = routeCounters[group.id];
+          const resetCounter = !current || String(current.revision || "") !== group.routeRevision || wholeNumber(current.baselineMembers) !== group.baselineMembers || wholeNumber(current.switchAt) !== group.switchAt;
+          if (!resetCounter) return;
+          const counter = {
+            groupId:group.id,
+            revision:group.routeRevision,
+            clicks:0,
+            baselineMembers:group.baselineMembers,
+            switchAt:group.switchAt,
+            lastEventId:"",
+            createdAt:serverTimestamp(),
+            updatedAt:serverTimestamp()
+          };
+          plannedCounters[group.id] = { ...counter, createdAt:new Date(), updatedAt:new Date() };
+          batch.set(doc(db, "paceRoutingCounters", group.id), counter);
+        });
+        const activeGroup = normalized.find(group => {
+          const counter = plannedCounters[group.id];
+          const estimate = group.baselineMembers + (counter ? wholeNumber(counter.clicks) : 0);
+          return group.status === "active" && validLink(group.url) && (!group.autoRoute || estimate < group.switchAt);
+        });
+        batch.set(doc(db, "settings", "paceGroups"), { groups:normalized, history:nextHistory, updatedAt:serverTimestamp() });
+        batch.set(doc(db, "public", "pace"), {
+          available:Boolean(activeGroup),
+          groupId:activeGroup ? activeGroup.id : "",
+          groupName:activeGroup ? activeGroup.name : "",
+          url:activeGroup ? activeGroup.url : "",
+          groups:normalized.map(group => ({ id:group.id, name:group.name, url:group.url, status:group.status, order:group.order, autoRoute:group.autoRoute, routeRevision:group.routeRevision })),
+          updatedAt:serverTimestamp()
+        });
+        await batch.commit();
+        groups = normalized;
+        routeCounters = plannedCounters;
+        lastSavedGroups = cloneGroups(normalized);
+        groupHistory = nextHistory;
+        clearDirty();
+        status.textContent = activeGroup ? "Configuração publicada. " + activeGroup.name + " está recebendo os cliques." : "Configuração publicada sem grupos disponíveis; os botões ficarão desabilitados.";
+        showToast("Configuração dos grupos salva.");
+        renderGroups(); renderGroupSafety(); loadGroupClickCounts();
+      } catch (_) {
+        status.className = "status-line error";
+        status.textContent = "Não foi possível salvar. Confirme que você está na conta autorizada.";
+      } finally { button.disabled = false; }
+    }
+    document.getElementById("save-groups").addEventListener("click", saveGroups);
+
+    async function loadGroupClickCounts() {
+      const cards = [...groupsList.querySelectorAll(".group-card")];
+      await Promise.all(groups.map(async (group,index) => {
+        try { const count = await countWhere("groupId", group.id); if (cards[index]) cards[index].querySelector("[data-clicks]").textContent = "Cliques enviados para este grupo: " + count.toLocaleString("pt-BR"); }
+        catch (_) { if (cards[index]) cards[index].querySelector("[data-clicks]").textContent = "Cliques enviados para este grupo: —"; }
+      }));
+    }
+
+    window.addEventListener("beforeunload", event => { if (dirty) { event.preventDefault(); event.returnValue = ""; } });
+  </script>
+</body>
+</html>

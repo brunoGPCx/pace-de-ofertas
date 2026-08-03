@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#03101d">
+  <meta name="description" content="Pace de Ofertas: achados de tênis, roupas, relógios e acessórios de corrida direto no WhatsApp.">
+  <meta property="og:title" content="Pace de Ofertas | Corra atrás do desconto">
+  <meta property="og:description" content="Ofertas de corrida selecionadas e enviadas direto no WhatsApp.">
+  <meta property="og:type" content="website">
+  <title>Pace de Ofertas | Achados para quem corre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #020912;
+      --bg-soft: #061524;
+      --surface: rgba(8, 28, 45, .76);
+      --surface-solid: #081b2d;
+      --line: rgba(89, 213, 255, .17);
+      --cyan: #19d3ff;
+      --cyan-soft: #82eaff;
+      --lime: #baff3c;
+      --lime-dark: #8dc925;
+      --white: #f4fbff;
+      --muted: #9ab0c3;
+      --dark-text: #03101d;
+      --shadow-cyan: 0 0 45px rgba(25, 211, 255, .17);
+      --shadow-lime: 0 0 38px rgba(186, 255, 60, .19);
+      --radius: 24px;
+      --container: 1160px;
+      --runner-left-opacity: .16;
+      --runner-right-opacity: 0;
+      --runner-left-y: 0px;
+      --runner-right-y: 45px;
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 86% 4%, rgba(25, 211, 255, .12), transparent 27rem),
+        radial-gradient(circle at 8% 28%, rgba(186, 255, 60, .06), transparent 24rem),
+        var(--bg);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .24;
+      background-image:
+        linear-gradient(rgba(82, 178, 213, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(82, 178, 213, .08) 1px, transparent 1px);
+      background-size: 74px 74px;
+      mask-image: linear-gradient(to bottom, black, transparent 70%);
+      z-index: -1;
+    }
+
+    .scroll-runners { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .scroll-runner { position: absolute; width: clamp(330px, 34vw, 590px); height: auto; will-change: opacity, transform; transition: opacity .18s linear; filter: saturate(.9) contrast(1.06); }
+    .scroll-runner--left { left: clamp(-235px, -11vw, -105px); top: 13vh; opacity: var(--runner-left-opacity); transform: translate3d(0, var(--runner-left-y), 0); }
+    .scroll-runner--right { right: clamp(-230px, -10vw, -95px); top: 23vh; opacity: var(--runner-right-opacity); transform: translate3d(0, var(--runner-right-y), 0); }
+    main, footer { position: relative; z-index: 1; }
+
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .container { width: min(calc(100% - 40px), var(--container)); margin-inline: auto; }
+    .skip-link { position: fixed; left: 16px; top: -80px; z-index: 99; padding: 12px 18px; background: var(--lime); color: var(--dark-text); font-weight: 800; border-radius: 12px; }
+    .skip-link:focus { top: 16px; }
+
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(2, 9, 18, .84);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .nav { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 13px; font-weight: 900; }
+    .brand-mark { width: 43px; height: 43px; flex: 0 0 auto; border: 1px solid rgba(25, 211, 255, .35); border-radius: 13px; display: grid; place-items: center; color: var(--white); text-decoration: none; background: linear-gradient(145deg, rgba(25, 211, 255, .15), rgba(186, 255, 60, .04)); box-shadow: inset 0 0 24px rgba(25, 211, 255, .08); transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+    .brand-mark:hover { transform: translateY(-1px); border-color: rgba(186, 255, 60, .62); box-shadow: inset 0 0 24px rgba(25, 211, 255, .1), 0 0 22px rgba(186, 255, 60, .12); }
+    .brand-mark:focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
+    .brand-mark svg { width: 29px; height: 29px; }
+    .brand-name { display: inline-flex; align-items: baseline; gap: .28em; color: var(--white); font-family: "Barlow Condensed", sans-serif; font-size: 24px; text-transform: uppercase; text-decoration: none; letter-spacing: .02em; word-spacing: .08em; line-height: 1; }
+    .brand-name em { font-style: normal; color: var(--lime); }
+    .nav-note { color: var(--muted); font-size: 13px; margin-left: auto; }
+
+    .mini-cta, .primary-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      border: 0;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      color: var(--dark-text);
+      background: linear-gradient(135deg, var(--lime), #d7ff73);
+      box-shadow: var(--shadow-lime);
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .mini-cta { min-height: 44px; padding: 0 18px; border-radius: 13px; font-size: 12px; }
+    .primary-cta { min-height: 62px; padding: 0 27px; border-radius: 18px; font-size: 15px; }
+    .mini-cta:hover, .primary-cta:hover { transform: translateY(-2px); filter: saturate(1.12); box-shadow: 0 0 44px rgba(186, 255, 60, .3); }
+    .mini-cta:focus-visible, .primary-cta:focus-visible, summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+    .whatsapp-icon { width: 21px; height: 21px; flex: 0 0 auto; }
+
+    .hero { min-height: calc(100svh - 76px); display: grid; align-items: center; padding: 82px 0 74px; position: relative; overflow: clip; }
+    .hero::after { content: ""; position: absolute; width: 580px; height: 580px; right: -300px; bottom: -230px; border: 1px solid rgba(25, 211, 255, .15); border-radius: 50%; box-shadow: 0 0 0 80px rgba(25, 211, 255, .025), 0 0 0 160px rgba(25, 211, 255, .018); pointer-events: none; }
+    .hero-grid { display: grid; grid-template-columns: 1.06fr .94fr; gap: 58px; align-items: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--cyan-soft); font-family: "Barlow Condensed", sans-serif; font-size: 15px; line-height: 1; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 28px; height: 3px; background: var(--lime); border-radius: 10px; box-shadow: 0 0 16px rgba(186,255,60,.7); }
+    h1, h2, h3 { margin-top: 0; font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; line-height: .94; }
+    h1 { margin: 25px 0 25px; font-size: clamp(68px, 8.2vw, 116px); letter-spacing: -.05em; max-width: 760px; }
+    h1 .hero-line { display: block; white-space: nowrap; }
+    h1 .outline { color: transparent; -webkit-text-stroke: 1.5px var(--cyan); text-shadow: 0 0 28px rgba(25, 211, 255, .18); }
+    h1 .lime { color: var(--lime); }
+    .hero-copy > p { color: #b6c6d4; font-size: clamp(17px, 2vw, 20px); max-width: 590px; margin: 0 0 30px; }
+    .hero-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .cta-assurance { display: grid; gap: 2px; color: var(--muted); font-size: 12px; }
+    .cta-assurance strong { color: var(--white); font-size: 13px; }
+
+    .pace-panel { position: relative; isolation: isolate; }
+    .pace-panel::before { content: ""; position: absolute; inset: 8% -8% -8% 18%; background: rgba(25, 211, 255, .15); filter: blur(70px); border-radius: 50%; z-index: -1; }
+    .pace-card { position: relative; overflow: hidden; border: 1px solid rgba(25, 211, 255, .25); background: linear-gradient(160deg, rgba(10, 35, 56, .94), rgba(3, 14, 25, .93)); border-radius: 32px; padding: 27px; box-shadow: 0 36px 100px rgba(0, 0, 0, .38), var(--shadow-cyan); }
+    .pace-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.04) 45%, transparent 65%); transform: translateX(-90%); animation: shine 6s ease-in-out infinite; }
+    .screen-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 22px; border-bottom: 1px solid var(--line); position: relative; }
+    .screen-label { color: var(--muted); text-transform: uppercase; letter-spacing: .16em; font-weight: 800; font-size: 11px; }
+    .live-dot { display: inline-flex; align-items: center; gap: 7px; color: var(--lime); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .live-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 14px var(--lime); animation: pulse 1.8s infinite; }
+    .pace-readout { display: flex; align-items: flex-end; justify-content: flex-start; margin: 24px 0 0; font-family: "Barlow Condensed", sans-serif; font-weight: 900; font-style: italic; font-variant-numeric: tabular-nums; font-size: clamp(88px, 10.4vw, 132px); letter-spacing: -.045em; line-height: .84; white-space: nowrap; }
+    .pace-readout.is-changing { animation: pace-change .62s ease; }
+    .pace-separator { color: var(--lime); font-size: .72em; line-height: .88; margin: 0 .015em; transform: translateY(-.02em); text-shadow: 0 0 20px rgba(186,255,60,.28); }
+    .pace-unit { flex: 0 0 auto; align-self: flex-start; margin: .15em 0 0 12px; color: var(--cyan-soft); font-size: .23em; line-height: 1; letter-spacing: 0; font-style: normal; text-transform: uppercase; }
+    .pace-caption { display: flex; justify-content: space-between; gap: 16px; margin-top: 17px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+    .track { height: 68px; margin-top: 26px; border-top: 1px dashed rgba(130, 234, 255, .28); border-bottom: 1px dashed rgba(130, 234, 255, .28); position: relative; overflow: hidden; background: linear-gradient(90deg, rgba(25,211,255,.04), transparent 55%, rgba(186,255,60,.035)); }
+    .track::before, .track::after { content: ""; position: absolute; height: 1px; background: rgba(130, 234, 255, .12); width: 100%; left: 0; }
+    .track::before { top: 20px; } .track::after { bottom: 20px; }
+    .pace-marker { position: absolute; left: 7px; top: 50%; width: 42px; height: 42px; display: grid; place-items: center; transform: translateY(-50%); border: 1px solid rgba(186,255,60,.5); border-radius: 50%; background: var(--lime); color: var(--dark-text); box-shadow: 0 0 22px rgba(186,255,60,.38); font-size: 19px; font-weight: 900; animation: sprint 4.6s ease-in-out infinite; }
+    .pace-marker::after { content: ""; position: absolute; right: 34px; top: 50%; width: 48px; height: 2px; transform: translateY(-50%); background: linear-gradient(90deg, transparent, rgba(186,255,60,.7)); }
+    .finish-marker { position: absolute; right: 7px; top: 10px; width: 14px; height: 46px; border-radius: 2px; opacity: .7; background-color: rgba(244,251,255,.9); background-image: conic-gradient(#061524 25%, transparent 0 50%, #061524 0 75%, transparent 0); background-size: 8px 8px; }
+    .deal-splits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
+    .split { border: 1px solid rgba(130,234,255,.13); border-radius: 15px; padding: 14px 12px; background: rgba(255,255,255,.025); }
+    .split small { display: block; color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .13em; margin-bottom: 4px; }
+    .split strong { font-family: "Barlow Condensed", sans-serif; font-size: 19px; color: var(--white); }
+
+    .ticker { border-block: 1px solid rgba(186,255,60,.2); background: rgba(186,255,60,.055); overflow: hidden; transform: rotate(-1deg) scale(1.01); }
+    .ticker-line { display: flex; width: max-content; animation: ticker 27s linear infinite; }
+    .ticker-set { display: flex; align-items: center; gap: 30px; padding: 13px 15px; font-family: "Barlow Condensed", sans-serif; font-size: 16px; font-weight: 800; letter-spacing: .12em; color: var(--lime); text-transform: uppercase; }
+    .ticker-set span::after { content: "✦"; margin-left: 30px; color: var(--cyan); }
+
+    section { padding: 112px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 35px; margin-bottom: 50px; }
+    .section-head h2 { font-size: clamp(48px, 6.2vw, 78px); letter-spacing: -.04em; max-width: 710px; margin: 14px 0 0; }
+    .section-head p { max-width: 410px; margin: 0; color: var(--muted); }
+    .section-index { color: rgba(130, 234, 255, .34); font-family: "Barlow Condensed", sans-serif; font-size: 20px; font-weight: 800; }
+
+    .categories-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    .category-card { position: relative; overflow: hidden; min-height: 260px; border: 1px solid var(--line); background: linear-gradient(145deg, rgba(8,29,47,.9), rgba(4,16,28,.9)); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color .25s ease, transform .25s ease; }
+    .category-card:hover { transform: translateY(-5px); border-color: rgba(25,211,255,.42); }
+    .category-card:nth-child(1), .category-card:nth-child(4) { grid-column: span 7; }
+    .category-card:nth-child(2), .category-card:nth-child(3) { grid-column: span 5; }
+    .category-card:nth-child(5) { grid-column: span 12; min-height: 210px; }
+    .category-card::after { content: attr(data-number); position: absolute; right: 18px; bottom: -34px; font-family: "Barlow Condensed", sans-serif; font-size: 155px; font-weight: 900; line-height: 1; color: rgba(25,211,255,.038); }
+    .category-icon { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 16px; background: rgba(25,211,255,.09); color: var(--cyan); border: 1px solid rgba(25,211,255,.17); }
+    .category-icon svg { width: 27px; height: 27px; }
+    .category-card h3 { position: relative; z-index: 1; margin: 30px 0 8px; font-size: 33px; letter-spacing: -.025em; }
+    .category-card p { position: relative; z-index: 1; margin: 0; max-width: 510px; color: var(--muted); font-size: 14px; }
+    .category-tag { position: relative; z-index: 1; align-self: flex-start; margin-top: 18px; color: var(--lime); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
+
+    .phone-section { position: relative; background: linear-gradient(180deg, rgba(4,17,29,.25), rgba(7,25,41,.75), rgba(4,17,29,.25)); border-block: 1px solid rgba(25,211,255,.08); }
+    .phone-grid { display: grid; grid-template-columns: .86fr 1.14fr; gap: 76px; align-items: center; }
+    .phone { width: min(100%, 390px); margin: auto; padding: 0; border-radius: 36px; border: 6px solid #102437; background: #efeae2; box-shadow: 0 36px 90px rgba(0,0,0,.46), 0 0 0 1px rgba(130,234,255,.22), var(--shadow-cyan); overflow: hidden; }
+    .phone-top { min-height: 72px; display: flex; align-items: center; gap: 10px; padding: 12px 15px; color: #111; background: #f8f5f0; border-bottom: 1px solid rgba(0,0,0,.07); }
+    .avatar { width: 45px; height: 45px; flex: 0 0 auto; border-radius: 50%; overflow: hidden; background: #111; box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .phone-top strong { display: block; font-size: 13px; line-height: 1.2; }
+    .phone-top small { display: block; margin-top: 4px; color: #6b7771; font-size: 9.5px; line-height: 1.25; }
+    .phone-menu { margin-left: auto; color: #52605a; font-size: 20px; letter-spacing: 1px; }
+    .chat { min-height: 558px; padding: 13px 12px 14px; color: #171717; background-color: #efeae2; background-image: radial-gradient(circle at 20px 20px, rgba(75,92,83,.05) 1.5px, transparent 1.7px), radial-gradient(circle at 6px 8px, rgba(75,92,83,.035) 1px, transparent 1.2px); background-size: 34px 34px, 27px 27px; }
+    .feed-label { width: max-content; margin: 0 auto 9px; padding: 4px 9px; border-radius: 8px; background: rgba(255,255,255,.88); color: #7b7975; box-shadow: 0 1px 2px rgba(0,0,0,.08); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    .deal-stage { position: relative; min-height: 484px; }
+    .deal-slide { animation: deal-enter .35s ease; }
+    .deal-card { overflow: hidden; background: #fff; border-radius: 12px 12px 5px 12px; box-shadow: 0 2px 6px rgba(70,58,45,.13); }
+    .deal-brand { padding: 7px 10px 6px; color: #ba5c36; font-size: 11px; line-height: 1; font-weight: 800; }
+    .deal-card > img { display: block; width: calc(100% - 12px); height: auto; margin: 0 6px; border-radius: 9px; object-fit: cover; background: #e9e9e9; }
+    .deal-body { padding: 8px 10px 9px; font-family: Inter, system-ui, sans-serif; }
+    .deal-title { min-height: 38px; margin: 0; color: #151515; font-size: 14px; line-height: 1.35; font-weight: 500; }
+    .deal-price { margin: 12px 0; color: #151515; font-size: 13px; line-height: 1.45; }
+    .deal-price strong { color: #111; font-weight: 800; }
+    .deal-coupon { display: inline-block; margin-bottom: 12px; padding: 2px 5px; border-radius: 3px; color: #505050; background: #f2f2f2; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; letter-spacing: .03em; }
+    .deal-source { margin: 0; color: #252525; font-size: 12.5px; line-height: 1.55; }
+    .deal-link { color: #138469; text-decoration: underline; }
+    .deal-time { display: block; margin-top: -2px; color: #7b7b7b; font-size: 9px; text-align: right; }
+    .deal-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 4px 0; }
+    .deal-arrow { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid rgba(12,34,30,.12); border-radius: 50%; background: rgba(255,255,255,.88); color: #365047; cursor: pointer; font-size: 18px; line-height: 1; }
+    .deal-arrow:hover { background: #fff; }
+    .deal-dots { display: flex; justify-content: center; gap: 6px; }
+    .deal-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(42,65,57,.25); cursor: pointer; }
+    .deal-dot.is-active { width: 19px; border-radius: 20px; background: #138469; }
+    .phone-copy h2 { font-size: clamp(52px, 6vw, 82px); letter-spacing: -.045em; margin: 18px 0 24px; }
+    .phone-copy > p { color: var(--muted); max-width: 600px; margin: 0 0 30px; }
+    .benefit-list { display: grid; gap: 14px; margin: 30px 0 36px; padding: 0; list-style: none; }
+    .benefit-list li { display: flex; align-items: flex-start; gap: 13px; color: #c4d2dd; }
+    .tick { flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: rgba(186,255,60,.12); color: var(--lime); border: 1px solid rgba(186,255,60,.25); font-weight: 900; font-size: 12px; }
+
+    .stores { padding: 36px 0; border-block: 1px solid var(--line); }
+    .stores-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; }
+    .stores-label { color: var(--muted); text-transform: uppercase; font-size: 10px; font-weight: 800; letter-spacing: .15em; margin-right: 12px; }
+    .store { border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); border-radius: 999px; padding: 9px 15px; color: #c0ced8; font-size: 12px; font-weight: 800; }
+
+    .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: reason; }
+    .why-card { counter-increment: reason; min-height: 240px; padding: 25px; border-left: 1px solid var(--line); border-top: 1px solid var(--line); background: linear-gradient(145deg, rgba(7,25,42,.7), rgba(3,13,23,.45)); border-radius: 4px 20px 20px 20px; }
+    .why-card::before { content: "0" counter(reason); display: block; color: var(--cyan); font-family: "Barlow Condensed", sans-serif; font-size: 16px; font-weight: 800; margin-bottom: 38px; }
+    .why-card h3 { font-size: 27px; margin: 0 0 10px; }
+    .why-card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .faq-wrap { display: grid; grid-template-columns: .72fr 1.28fr; gap: 72px; align-items: start; }
+    .faq-title { position: sticky; top: 110px; }
+    .faq-title h2 { font-size: clamp(52px, 6vw, 80px); margin: 16px 0; letter-spacing: -.04em; }
+    .faq-title p { color: var(--muted); }
+    .faq-list { border-top: 1px solid var(--line); }
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; padding: 25px 46px 25px 0; font-weight: 800; position: relative; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; position: absolute; right: 4px; top: 20px; color: var(--cyan); font-family: "Barlow Condensed", sans-serif; font-size: 30px; line-height: 1; transition: transform .2s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { margin: -7px 45px 24px 0; color: var(--muted); font-size: 14px; }
+
+    .final { padding-top: 40px; }
+    .final-card { position: relative; overflow: hidden; text-align: center; border: 1px solid rgba(25,211,255,.23); background: linear-gradient(145deg, rgba(10,37,58,.94), rgba(4,16,28,.95)); border-radius: 36px; padding: 82px 28px; box-shadow: var(--shadow-cyan); }
+    .final-card::before, .final-card::after { content: ""; position: absolute; width: 320px; height: 320px; border: 44px solid rgba(25,211,255,.035); border-radius: 50%; }
+    .final-card::before { left: -170px; top: -170px; }
+    .final-card::after { right: -170px; bottom: -170px; }
+    .final-card > * { position: relative; z-index: 1; }
+    .final-card h2 { font-size: clamp(56px, 8vw, 100px); letter-spacing: -.05em; margin: 18px auto 20px; max-width: 840px; }
+    .final-card h2 span { color: var(--lime); }
+    .final-card p { max-width: 610px; margin: 0 auto 29px; color: var(--muted); }
+    .assurances { display: flex; justify-content: center; gap: 18px 30px; flex-wrap: wrap; margin-top: 23px; color: #b9c9d4; font-size: 12px; }
+    .assurances span::before { content: "✓"; color: var(--lime); margin-right: 7px; font-weight: 900; }
+
+    footer { padding: 46px 0 28px; color: #71889b; font-size: 11px; }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 25px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a { color: #8fa5b7; text-decoration: none; }
+    .footer-links a:hover { color: var(--cyan); }
+    .legal-note { max-width: 800px; margin: 25px 0 0; line-height: 1.6; }
+
+    .toast { position: fixed; z-index: 90; left: 50%; bottom: 24px; visibility: hidden; opacity: 0; pointer-events: none; transform: translate(-50%, calc(100% + 60px)); width: min(calc(100% - 32px), 520px); padding: 14px 18px; border: 1px solid rgba(25,211,255,.28); border-radius: 14px; background: #0a2134; box-shadow: 0 18px 60px rgba(0,0,0,.45); color: var(--white); text-align: center; font-size: 13px; transition: transform .3s ease, opacity .2s ease, visibility 0s linear .3s; }
+    .toast.is-visible { visibility: visible; opacity: 1; pointer-events: auto; transform: translate(-50%, 0); transition-delay: 0s; }
+
+    [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+    [data-reveal].is-visible { opacity: 1; transform: none; }
+
+    @keyframes shine { 0%, 62%, 100% { transform: translateX(-90%); } 78% { transform: translateX(100%); } }
+    @keyframes pulse { 50% { opacity: .45; transform: scale(.78); } }
+    @keyframes pace-change { 0%, 100% { opacity: 1; filter: blur(0); } 30% { opacity: .2; filter: blur(2px); transform: scale(.985); } 52% { opacity: 1; filter: blur(0); } 68% { opacity: .48; } }
+    @keyframes sprint { 0%, 100% { left: 7px; } 50% { left: calc(100% - 58px); } }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+    @keyframes deal-enter { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 920px) {
+      .scroll-runner { width: min(78vw, 430px); filter: saturate(.85) contrast(1.04); }
+      .scroll-runner--left { left: -42vw; }
+      .scroll-runner--right { right: -42vw; }
+      .nav-note { display: none; }
+      .hero { padding-top: 62px; }
+      .hero-grid, .phone-grid, .faq-wrap { grid-template-columns: 1fr; }
+      .hero-grid { gap: 56px; }
+      .hero-copy { text-align: center; }
+      .hero-copy .eyebrow { justify-content: center; }
+      .hero-copy > p { margin-inline: auto; }
+      .hero-actions { justify-content: center; }
+      .pace-panel { width: min(100%, 560px); margin-inline: auto; }
+      .pace-card { transform: none; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 22px; }
+      .phone-grid { gap: 60px; }
+      .phone { order: 2; }
+      .why-grid { grid-template-columns: repeat(2, 1fr); }
+      .faq-title { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(calc(100% - 28px), var(--container)); }
+      .scroll-runners { width: 100%; max-width: 100vw; }
+      .nav { height: 67px; }
+      .brand-mark { width: 39px; height: 39px; }
+      .brand-name { font-size: 20px; }
+      .mini-cta { padding: 0 12px; min-height: 40px; font-size: 0; }
+      .mini-cta svg { margin: 0; }
+      .hero { min-height: auto; padding: 55px 0 62px; }
+      h1 { font-size: clamp(50px, 16.2vw, 68px); }
+      .hero-actions { align-items: stretch; }
+      .primary-cta { width: 100%; }
+      .cta-assurance { width: 100%; }
+      .pace-card { padding: 20px; border-radius: 24px; }
+      .pace-readout { font-size: clamp(76px, 26vw, 112px); justify-content: center; }
+      .pace-unit { margin-left: 9px; }
+      .deal-splits { grid-template-columns: 1fr; }
+      .split { display: flex; align-items: center; justify-content: space-between; }
+      .split small { margin: 0; }
+      section { padding: 82px 0; }
+      .section-head { margin-bottom: 34px; }
+      .category-card:nth-child(n) { grid-column: span 12; min-height: 235px; }
+      .category-card h3 { font-size: 30px; }
+      .phone { width: min(100%, 350px); }
+      .why-grid { grid-template-columns: 1fr; }
+      .why-card { min-height: 200px; }
+      .why-card::before { margin-bottom: 25px; }
+      .final-card { padding: 64px 19px; border-radius: 26px; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      [data-reveal] { opacity: 1; transform: none; }
+      .scroll-runner--left { opacity: .07; transform: none; }
+      .scroll-runner--right { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="scroll-runners" aria-hidden="true">
+    <img class="scroll-runner scroll-runner--left" src="assets/runner-left.webp" alt="" width="667" height="1000">
+    <img class="scroll-runner scroll-runner--right" src="assets/runner-right.webp" alt="" width="667" height="1000" loading="lazy">
+  </div>
+  <header class="topbar">
+    <div class="container nav">
+      <div class="brand">
+        <a class="brand-mark" href="/admin.html" aria-label="Abrir painel administrativo">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M4.5 20.8c3.8-.5 6.8-2.7 8.4-7.4l1.9-5 3.3 2.1-1.4 4 4.7 3.4 4.3-.4 2.9 2.6c1.2 1.1.7 2.8-.8 3.3-6.9 2.2-14.5 2.1-22.1.7-1.8-.3-2.7-1.8-1.2-3.3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="m14.8 13.6 3.6 2.7m-6.1.3 3.5 2.5M6.2 24.3c7.2 1.2 14.4 1.1 21.6-.9" stroke="#baff3c" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </a>
+        <a class="brand-name" href="#inicio" aria-label="Pace de Ofertas, voltar ao início"><span>Pace de</span><em>Ofertas</em></a>
+      </div>
+      <span class="nav-note">Achados selecionados para quem corre</span>
+      <a class="mini-cta" id="cta-top" href="#" data-whatsapp-cta data-source="header">
+        <svg class="whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.84 9.84 0 0 0-8.47 14.84L2.05 22l5.28-1.49A9.95 9.95 0 1 0 12.04 2Zm0 17.91a8.04 8.04 0 0 1-4.1-1.12l-.3-.18-3.13.88.84-3.05-.2-.31a7.91 7.91 0 1 1 6.89 3.78Zm4.42-5.93c-.24-.12-1.44-.7-1.66-.79-.22-.08-.38-.12-.54.12-.16.25-.62.79-.76.95-.14.17-.28.19-.52.07-.24-.12-1.02-.37-1.94-1.19a7.24 7.24 0 0 1-1.34-1.66c-.14-.24-.02-.37.1-.49.11-.11.24-.29.36-.43.12-.15.16-.25.24-.41.08-.17.04-.31-.02-.43-.06-.13-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2s.86 2.32.98 2.49c.12.16 1.69 2.57 4.09 3.61.57.24 1.02.39 1.36.5.58.18 1.1.15 1.51.09.46-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28Z"/></svg>
+        Entrar no grupo
+      </a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="hero-copy" data-reveal>
+          <span class="eyebrow">Grupo gratuito no WhatsApp</span>
+          <h1><span class="hero-line">Corra mais.</span><span class="hero-line lime">Pague menos.</span></h1>
+          <p>Tênis, roupas, relógios e acessórios de corrida com desconto — selecionados e enviados direto no seu WhatsApp.</p>
+          <div class="hero-actions">
+            <a class="primary-cta" id="cta-main" href="#" data-whatsapp-cta data-source="hero">
+              <svg class="whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.84 9.84 0 0 0-8.47 14.84L2.05 22l5.28-1.49A9.95 9.95 0 1 0 12.04 2Zm0 17.91a8.04 8.04 0 0 1-4.1-1.12l-.3-.18-3.13.88.84-3.05-.2-.31a7.91 7.91 0 1 1 6.89 3.78Zm4.42-5.93c-.24-.12-1.44-.7-1.66-.79-.22-.08-.38-.12-.54.12-.16.25-.62.79-.76.95-.14.17-.28.19-.52.07-.24-.12-1.02-.37-1.94-1.19a7.24 7.24 0 0 1-1.34-1.66c-.14-.24-.02-.37.1-.49.11-.11.24-.29.36-.43.12-.15.16-.25.24-.41.08-.17.04-.31-.02-.43-.06-.13-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2s.86 2.32.98 2.49c.12.16 1.69 2.57 4.09 3.61.57.24 1.02.39 1.36.5.58.18 1.1.15 1.51.09.46-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28Z"/></svg>
+              Quero receber as ofertas
+            </a>
+            <span class="cta-assurance"><strong>✓ Grátis. Sem spam.</strong>Você entra e só o ADM envia.</span>
+          </div>
+        </div>
+
+        <div class="pace-panel" data-reveal>
+          <div class="pace-card" role="img" aria-label="Painel ilustrativo mostrando pace de cinco minutos e dez segundos por quilômetro">
+            <div class="screen-top"><span class="screen-label">Ritmo da economia</span><span class="live-dot">Monitorando</span></div>
+            <div class="pace-readout" data-pace-readout><span data-pace-minutes>05</span><span class="pace-separator">:</span><span data-pace-seconds>10</span><span class="pace-unit">/km</span></div>
+            <div class="pace-caption"><span>Pace de ofertas</span><span>Modo econômico</span></div>
+            <div class="track" aria-hidden="true"><span class="pace-marker">››</span><span class="finish-marker"></span></div>
+            <div class="deal-splits">
+              <div class="split"><small>Foco</small><strong>Desconto real</strong></div>
+              <div class="split"><small>Canal</small><strong>WhatsApp</strong></div>
+              <div class="split"><small>Custo</small><strong>R$ 0,00</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-line">
+        <div class="ticker-set"><span>Tênis</span><span>Roupas</span><span>Relógios GPS</span><span>Cupons</span><span>Hidratação</span><span>Acessórios</span></div>
+        <div class="ticker-set"><span>Tênis</span><span>Roupas</span><span>Relógios GPS</span><span>Cupons</span><span>Hidratação</span><span>Acessórios</span></div>
+      </div>
+    </div>
+
+    <section id="achados">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div><span class="section-index">01 / O QUE CHEGA</span><h2>Tudo para correr melhor e gastar menos.</h2></div>
+          <p>Uma curadoria feita para separar oferta boa de preço maquiado — sem transformar seu WhatsApp em uma vitrine sem fim.</p>
+        </div>
+        <div class="categories-grid">
+          <article class="category-card" data-number="01" data-reveal>
+            <span class="category-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M4 23c5-1 7-5 10-12l3 6 4-3 7 7c-6 3-12 4-19 3l-5-1Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 27h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <div><h3>Tênis de corrida</h3><p>Modelos para treino diário, prova, velocidade e trilha, das marcas que os corredores mais procuram.</p><span class="category-tag">Nike · Adidas · ASICS · Olympikus +</span></div>
+          </article>
+          <article class="category-card" data-number="02" data-reveal>
+            <span class="category-icon"><svg viewBox="0 0 32 32" fill="none"><path d="m9 7 7-3 7 3 5 7-5 3v11H9V17l-5-3 5-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 5c0 4 6 4 6 0" stroke="currentColor" stroke-width="2"/></svg></span>
+            <div><h3>Roupas técnicas</h3><p>Camisetas, shorts, meias, corta-vento e itens confortáveis para cada quilômetro.</p><span class="category-tag">Do treino à prova</span></div>
+          </article>
+          <article class="category-card" data-number="03" data-reveal>
+            <span class="category-icon"><svg viewBox="0 0 32 32" fill="none"><rect x="9" y="7" width="14" height="18" rx="4" stroke="currentColor" stroke-width="2"/><path d="M12 2h8l1 5H11l1-5Zm0 23h8l1 5H11l1-5Zm4-13v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <div><h3>Relógios &amp; GPS</h3><p>Ofertas em relógios esportivos, fones e tecnologia para acompanhar seu desempenho.</p><span class="category-tag">Dados no pulso</span></div>
+          </article>
+          <article class="category-card" data-number="04" data-reveal>
+            <span class="category-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M12 4h8v5l3 5v13H9V14l3-5V4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 17h14M13 8h6" stroke="currentColor" stroke-width="2"/></svg></span>
+            <div><h3>Hidratação &amp; energia</h3><p>Géis, suplementos, garrafas e acessórios úteis para treinos longos e dias quentes.</p><span class="category-tag">Combustível para o próximo km</span></div>
+          </article>
+          <article class="category-card" data-number="05" data-reveal>
+            <span class="category-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M5 20h7l3-8 4 13 3-7h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2" opacity=".5"/></svg></span>
+            <div><h3>Acessórios &amp; recuperação</h3><p>Pochetes, óculos, bonés, massageadores, rolos, itens de segurança e outros achados que completam a corrida.</p><span class="category-tag">Antes · durante · depois</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="phone-section">
+      <div class="container phone-grid">
+        <section class="phone" data-reveal aria-label="Exemplos reais de ofertas enviadas no grupo">
+          <div class="phone-top"><span class="avatar"><img src="assets/pace-avatar.webp" alt=""></span><div><strong>#1 PACE DE OFERTAS</strong><small>somente administradores enviam mensagens</small></div><span class="phone-menu" aria-hidden="true">⋮</span></div>
+          <div class="chat">
+            <div class="feed-label">Exemplos reais do grupo</div>
+            <div class="deal-stage" data-deal-stage>
+              <article class="deal-slide" data-deal-slide>
+                <div class="deal-card">
+                  <div class="deal-brand">B Tecnologia</div>
+                  <img src="assets/fila-racer-carbon-3.webp" alt="Tênis Fila Racer Carbon 3 vermelho, branco e azul" width="720" height="720">
+                  <div class="deal-body"><p class="deal-title">Tênis Fila Racer Carbon 3</p><p class="deal-price">De R$1.399 | Por <strong>R$783</strong> 💵</p><span class="deal-coupon">Cupom: TODOOSITE3107 ⚠️</span><p class="deal-source">🛒 Achado no Mercado Livre<br>👉 <span class="deal-link">https://meli.la/14YLLiR</span></p><span class="deal-time">10:46</span></div>
+                </div>
+              </article>
+              <article class="deal-slide" data-deal-slide hidden>
+                <div class="deal-card">
+                  <div class="deal-brand">B Tecnologia</div>
+                  <img src="assets/new-balance-fuelcell-rebel-v5.webp" alt="Tênis New Balance FuelCell Rebel V5 amarelo e roxo" width="720" height="720" loading="lazy">
+                  <div class="deal-body"><p class="deal-title">Tênis New Balance FuelCell Rebel V5</p><p class="deal-price">De R$1099 | Por <strong>R$639</strong> 💵</p><span class="deal-coupon">Cupom: MODAPRAVC ⚠️</span><p class="deal-source">🛒 Achado no Mercado Livre<br>👉 <span class="deal-link">https://meli.la/1uiGhv6</span></p><span class="deal-time">18:17</span></div>
+                </div>
+              </article>
+              <article class="deal-slide" data-deal-slide hidden>
+                <div class="deal-card">
+                  <div class="deal-brand">B Tecnologia</div>
+                  <img src="assets/fila-speedzone.webp" alt="Par de tênis Fila Speedzone branco e preto" width="720" height="720" loading="lazy">
+                  <div class="deal-body"><p class="deal-title">Fila Speedzone</p><p class="deal-price">De R$599 | Por <strong>R$275</strong> 💵</p><span class="deal-coupon">Cupom: MODAPRAVC ⚠️</span><p class="deal-source">🛒 Achado no Mercado Livre<br>👉 <span class="deal-link">https://meli.la/33G82N7</span></p><span class="deal-time">11:19</span></div>
+                </div>
+              </article>
+              <article class="deal-slide" data-deal-slide hidden>
+                <div class="deal-card">
+                  <div class="deal-brand">B Tecnologia</div>
+                  <img src="assets/garmin-forerunner-165.webp" alt="Smartwatch Garmin Forerunner 165 no pulso de uma pessoa" width="720" height="720" loading="lazy">
+                  <div class="deal-body"><p class="deal-title">Smartwatch Garmin Forerunner 165<br>43mm</p><p class="deal-price">De R$2899 | Por <strong>R$1643</strong> 💵</p><span class="deal-coupon">Cupom: PIPOCA ⚠️</span><p class="deal-source">🛒 Achado no Mercado Livre<br>👉 <span class="deal-link">https://meli.la/1PXibd3</span></p><span class="deal-time">19:56</span></div>
+                </div>
+              </article>
+            </div>
+            <div class="deal-controls"><button class="deal-arrow" type="button" data-deal-prev aria-label="Ver oferta anterior">‹</button><div class="deal-dots" role="group" aria-label="Escolher exemplo de oferta"><button class="deal-dot is-active" type="button" data-deal-dot="0" aria-label="Oferta 1"></button><button class="deal-dot" type="button" data-deal-dot="1" aria-label="Oferta 2"></button><button class="deal-dot" type="button" data-deal-dot="2" aria-label="Oferta 3"></button><button class="deal-dot" type="button" data-deal-dot="3" aria-label="Oferta 4"></button></div><button class="deal-arrow" type="button" data-deal-next aria-label="Ver próxima oferta">›</button></div>
+          </div>
+        </section>
+        <div class="phone-copy" data-reveal>
+          <span class="eyebrow">Direto ao ponto</span>
+          <h2>A oferta aparece. Você recebe.</h2>
+          <p>Sem precisar abrir dez abas, caçar cupom ou acompanhar preço o dia inteiro. Quando encontramos algo que vale a corrida, o grupo é avisado.</p>
+          <ul class="benefit-list">
+            <li><span class="tick">✓</span><span><strong>Só o ADM fala:</strong> nada de corrente, conversa ou spam.</span></li>
+            <li><span class="tick">✓</span><span><strong>Preço e cupom juntos:</strong> as condições importantes aparecem na mensagem.</span></li>
+            <li><span class="tick">✓</span><span><strong>Você decide:</strong> entrar no grupo é gratuito e comprar nunca é obrigatório.</span></li>
+          </ul>
+          <a class="primary-cta" id="cta-example" href="#" data-whatsapp-cta data-source="exemplo">
+            <svg class="whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.84 9.84 0 0 0-8.47 14.84L2.05 22l5.28-1.49A9.95 9.95 0 1 0 12.04 2Zm0 17.91a8.04 8.04 0 0 1-4.1-1.12l-.3-.18-3.13.88.84-3.05-.2-.31a7.91 7.91 0 1 1 6.89 3.78Zm4.42-5.93c-.24-.12-1.44-.7-1.66-.79-.22-.08-.38-.12-.54.12-.16.25-.62.79-.76.95-.14.17-.28.19-.52.07-.24-.12-1.02-.37-1.94-1.19a7.24 7.24 0 0 1-1.34-1.66c-.14-.24-.02-.37.1-.49.11-.11.24-.29.36-.43.12-.15.16-.25.24-.41.08-.17.04-.31-.02-.43-.06-.13-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2s.86 2.32.98 2.49c.12.16 1.69 2.57 4.09 3.61.57.24 1.02.39 1.36.5.58.18 1.1.15 1.51.09.46-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28Z"/></svg>
+            Entrar gratuitamente
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="stores">
+      <div class="container stores-row"><span class="stores-label">Ofertas podem aparecer em</span><span class="store">Amazon</span><span class="store">Netshoes</span><span class="store">Centauro</span><span class="store">Nike</span><span class="store">Adidas</span><span class="store">ASICS</span><span class="store">Olympikus</span><span class="store">Mercado Livre</span></div>
+    </div>
+
+    <section id="vantagens">
+      <div class="container">
+        <div class="section-head" data-reveal><div><span class="section-index">02 / POR QUE ENTRAR</span><h2>Menos caça ao desconto. Mais tempo para correr.</h2></div><p>O grupo funciona como um atalho: os achados chegam organizados e você aproveita apenas os que fazem sentido.</p></div>
+        <div class="why-grid">
+          <article class="why-card" data-reveal><h3>Curadoria humana</h3><p>Selecionamos produtos de corrida e evitamos encher o grupo com qualquer promoção.</p></article>
+          <article class="why-card" data-reveal><h3>Cupons no radar</h3><p>Quando um cupom melhora o preço, ele vai junto para você não perder a condição.</p></article>
+          <article class="why-card" data-reveal><h3>Alerta rápido</h3><p>Promoções podem mudar ou acabar. O WhatsApp deixa o aviso muito mais perto.</p></article>
+          <article class="why-card" data-reveal><h3>Grupo silencioso</h3><p>Apenas administradores publicam. Você recebe ofertas sem conversa paralela.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="duvidas">
+      <div class="container faq-wrap">
+        <div class="faq-title" data-reveal><span class="section-index">03 / DÚVIDAS</span><h2>Antes da largada.</h2><p>O essencial para entrar sabendo como o Pace de Ofertas funciona.</p></div>
+        <div class="faq-list" data-reveal>
+          <details><summary>O grupo é gratuito?</summary><p>Sim. Você não paga para entrar nem para receber os achados. Comprar qualquer produto é sempre opcional.</p></details>
+          <details><summary>As ofertas são só de corrida?</summary><p>Esse é o foco: tênis, roupas, relógios, hidratação, nutrição esportiva e acessórios úteis para corredores.</p></details>
+          <details><summary>Vocês vendem os produtos?</summary><p>Não. Compartilhamos oportunidades encontradas em lojas e marketplaces. A compra, o pagamento, a entrega e a garantia são tratados diretamente com a loja escolhida.</p></details>
+          <details><summary>Os preços ficam disponíveis por quanto tempo?</summary><p>Depende da loja, do estoque e do cupom. Uma oferta pode mudar sem aviso, por isso sempre confira o preço final antes de concluir a compra.</p></details>
+          <details><summary>O grupo manda muitas mensagens?</summary><p>Só administradores enviam. A proposta é publicar achados relevantes, evitando conversa paralela e mensagens de membros.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="container">
+        <div class="final-card" data-reveal>
+          <span class="eyebrow">A entrada é gratuita</span>
+          <h2>Não deixe o desconto <span>passar na frente.</span></h2>
+          <p>Entre no Pace de Ofertas e receba achados de corrida sem precisar procurar o dia inteiro.</p>
+          <a class="primary-cta" id="cta-final" href="#" data-whatsapp-cta data-source="final">
+            <svg class="whatsapp-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.84 9.84 0 0 0-8.47 14.84L2.05 22l5.28-1.49A9.95 9.95 0 1 0 12.04 2Zm0 17.91a8.04 8.04 0 0 1-4.1-1.12l-.3-.18-3.13.88.84-3.05-.2-.31a7.91 7.91 0 1 1 6.89 3.78Zm4.42-5.93c-.24-.12-1.44-.7-1.66-.79-.22-.08-.38-.12-.54.12-.16.25-.62.79-.76.95-.14.17-.28.19-.52.07-.24-.12-1.02-.37-1.94-1.19a7.24 7.24 0 0 1-1.34-1.66c-.14-.24-.02-.37.1-.49.11-.11.24-.29.36-.43.12-.15.16-.25.24-.41.08-.17.04-.31-.02-.43-.06-.13-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2s.86 2.32.98 2.49c.12.16 1.69 2.57 4.09 3.61.57.24 1.02.39 1.36.5.58.18 1.1.15 1.51.09.46-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28Z"/></svg>
+            Entrar no grupo agora
+          </a>
+          <div class="assurances"><span>Foco em corrida</span><span>Somente o ADM envia</span><span>Saída quando quiser</span></div>
+          <span id="link-status" class="screen-reader" hidden>O link será conectado antes da publicação.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-row"><a class="brand-name" href="#inicio"><span>Pace de</span><em>Ofertas</em></a><div class="footer-links"><a href="privacidade.html">Privacidade</a><a href="#duvidas">Dúvidas</a></div><span>© <span id="year">2026</span> Pace de Ofertas</span></div>
+      <p class="legal-note">O Pace de Ofertas divulga links e promoções de terceiros e pode receber comissão por compras qualificadas, sem custo adicional ao consumidor. Preços, estoque, frete e cupons são definidos pelas lojas e podem mudar sem aviso. Confira sempre as condições antes da compra. Marcas citadas pertencem aos seus respectivos titulares.</p>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="site-config.js"></script>
+  <script src="groups.js"></script>
+  <script src="analytics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
