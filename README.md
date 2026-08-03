@@ -1,5 +1,7 @@
 # Pace de Ofertas
 
+[![Netlify Status](https://api.netlify.com/api/v1/badges/42f93cd6-0006-41f8-a74c-aa04b411d35c/deploy-status)](https://app.netlify.com/projects/pace-de-ofertas/deploys)
+
 Landing page para o grupo Pace de Ofertas, com foco em tênis, roupas, relógios e acessórios de corrida.
 
 - Site: https://pace-de-ofertas.netlify.app/
