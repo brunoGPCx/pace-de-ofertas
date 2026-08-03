@@ -16,9 +16,9 @@
     showToast.timer = window.setTimeout(() => toast.classList.remove("is-visible"), 4200);
   }
 
-  function trackLead(source) {
+  function trackLead() {
     if (typeof window.fbq === "function") {
-      window.fbq("track", "Lead", { content_name: "Pace de Ofertas", source });
+      window.fbq('track', 'Lead');
     }
   }
 
@@ -50,7 +50,7 @@
         return;
       }
 
-      trackLead(button.dataset.source || "cta");
+      trackLead();
     });
   });
 

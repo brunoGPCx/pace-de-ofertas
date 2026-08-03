@@ -9,6 +9,20 @@
   <meta property="og:description" content="Ofertas de corrida selecionadas e enviadas direto no WhatsApp.">
   <meta property="og:type" content="website">
   <title>Pace de Ofertas | Achados para quem corre</title>
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1028981379749656');
+    fbq('track', 'PageView');
+  </script>
+  <!-- End Meta Pixel Code -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -37,6 +51,7 @@
     }
 
     * { box-sizing: border-box; }
+    .meta-pixel-fallback { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
     html {
       width: 100%;
       max-width: 100%;
@@ -339,6 +354,7 @@
   </style>
 </head>
 <body>
+  <noscript><img height="1" width="1" class="meta-pixel-fallback" src="https://www.facebook.com/tr?id=1028981379749656&amp;ev=PageView&amp;noscript=1" alt=""></noscript>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <div class="scroll-runners" aria-hidden="true">
     <img class="scroll-runner scroll-runner--left" src="assets/runner-left.webp" alt="" width="667" height="1000">
