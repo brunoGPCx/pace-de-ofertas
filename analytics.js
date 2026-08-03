@@ -7,7 +7,8 @@
   var COMMIT_URL = "/api/pace-commit";
   var SESSION_KEY = "pace_analytics_session";
   var LAST_ACTIVITY_KEY = "pace_analytics_last_activity";
-  var CLICKED_KEY = "pace_analytics_clicked";
+  // Versioned so a failed click saved by the previous implementation can retry.
+  var CLICKED_KEY = "pace_analytics_clicked_v2";
   var EXCLUDED_KEY = "pace_analytics_excluded";
   var SESSION_WINDOW_MS = 30 * 60 * 1000;
 
@@ -132,6 +133,10 @@
       keepalive: true,
       mode: "cors",
       credentials: "omit"
+    }).then(function (response) {
+      // A conflict means this deterministic event was already recorded.
+      if (!response.ok && response.status !== 409) throw new Error("HTTP " + response.status);
+      return response;
     });
   }
 
@@ -172,7 +177,7 @@
       return response;
     }).catch(function () {
       // Preserve the click metric if the automatic counter is temporarily unavailable.
-      return sendEvent("cta_click", ctaId, groupId).catch(function () { /* no-op */ });
+      return sendEvent("cta_click", ctaId, groupId);
     });
   }
 
@@ -185,10 +190,15 @@
   buttons.forEach(function (button) {
     button.addEventListener("click", function () {
       if (button.getAttribute("aria-disabled") === "true" || storageGet(CLICKED_KEY) === sessionId) return;
-      storageSet(CLICKED_KEY, sessionId);
       var groupId = button.dataset.groupId || "pace-grupo-1";
-      if (button.dataset.autoCounter === "1") sendCountedClick(button.id, groupId);
-      else sendEvent("cta_click", button.id, groupId).catch(function () { /* no-op */ });
+      var request = button.dataset.autoCounter === "1"
+        ? sendCountedClick(button.id, groupId)
+        : sendEvent("cta_click", button.id, groupId);
+
+      // Only suppress another click after Firestore confirms this one.
+      return request.then(function () {
+        storageSet(CLICKED_KEY, sessionId);
+      }).catch(function () { /* retry on the next click */ });
     });
   });
 })();
